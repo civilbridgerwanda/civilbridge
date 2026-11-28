@@ -144,10 +144,10 @@ export default function Messages() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <Seo title="Messages" description="Your CivilBridge conversations." path="/messages" />
+      <Seo noindex title="Messages" description="Your CivilBridge conversations." path="/messages" />
 
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-ink-900">Messages</h1>
+        <h1 className="text-2xl font-semibold text-ink-900">Messages</h1>
         {isAdmin ? (
           <button
             type="button"

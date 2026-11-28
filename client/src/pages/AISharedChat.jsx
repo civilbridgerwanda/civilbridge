@@ -25,7 +25,7 @@ export default function AISharedChat() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
-      <Seo title="Shared Chat" description="A shared CivilBridge AI Studio conversation." path={`/ai-studio/shared/${token}`} />
+      <Seo noindex title="Shared Chat" description="A shared CivilBridge AI Studio conversation." path={`/ai-studio/shared/${token}`} />
 
       <header className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3">
         <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-ink-900">

@@ -59,7 +59,7 @@ export default function ImageGalleryField({ images, onChange, label = "Images" }
                   </span>
                 </>
               ) : (
-                <img src={url} alt="" className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
               )}
               {url === firstImageUrl(images) && (
                 <span className="absolute bottom-0 left-0 right-0 bg-black/60 py-0.5 text-center text-[10px] font-semibold text-white">

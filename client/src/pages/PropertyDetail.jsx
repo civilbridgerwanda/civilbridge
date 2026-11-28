@@ -144,7 +144,7 @@ export default function PropertyDetail() {
                   {property.status}
                 </span>
               </div>
-              <h1 className="mt-3 max-w-2xl text-2xl font-extrabold text-white sm:text-4xl">{property.title}</h1>
+              <h1 className="mt-3 max-w-2xl text-2xl font-semibold text-white sm:text-4xl">{property.title}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-white/80">
                 {formatLocation(property) && (
                   <span className="flex items-center gap-1.5">
@@ -230,7 +230,7 @@ export default function PropertyDetail() {
           <div className="space-y-5 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <p className="text-xs font-semibold uppercase text-slate-400">Price</p>
-              <p className="mt-1 text-2xl font-extrabold text-brand-500">
+              <p className="mt-1 text-2xl font-semibold text-brand-500">
                 {property.currency} {Number(property.price).toLocaleString()}
               </p>
               <p className="mt-1 text-sm capitalize text-slate-400">{property.property_type} · {property.status}</p>

@@ -54,7 +54,7 @@ export default function VerifyEmail() {
   if (user && user.has_verifiable_email === false) {
     return (
       <AuthShell heading="No Email on File" subheading="This account doesn't have a verifiable email address">
-        <Seo title="Verify Email" description="Verify your CivilBridge account email address." path="/verify-email" />
+        <Seo noindex title="Verify Email" description="Verify your CivilBridge account email address." path="/verify-email" />
         <p className="text-sm text-slate-600">
           You signed in with a provider that doesn't share an email address with us, so there's
           nothing to verify here. You can still use CivilBridge normally.
@@ -62,7 +62,7 @@ export default function VerifyEmail() {
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="mt-6 w-full rounded-lg bg-brand-500 py-3 font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+          className="mt-6 w-full rounded-sm bg-ink-900 py-3 font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0"
         >
           Back to Home
         </button>
@@ -72,15 +72,15 @@ export default function VerifyEmail() {
 
   return (
     <AuthShell heading="Verify Your Email" subheading={email ? `We sent a code to ${email}` : "Enter the code we emailed you"}>
-      <Seo title="Verify Email" description="Verify your CivilBridge account email address." path="/verify-email" />
+      <Seo noindex title="Verify Email" description="Verify your CivilBridge account email address." path="/verify-email" />
 
       {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600" role="alert">
+        <p className="mb-4 rounded-sm bg-red-50 px-4 py-2 text-sm text-red-600" role="alert">
           {error}
         </p>
       )}
       {resendMessage && (
-        <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-600">{resendMessage}</p>
+        <p className="mb-4 rounded-sm bg-emerald-50 px-4 py-2 text-sm text-emerald-600">{resendMessage}</p>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -92,7 +92,7 @@ export default function VerifyEmail() {
             pattern="[0-9]{6}"
             maxLength={6}
             placeholder="123456"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.5em] focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="mt-1 w-full rounded-sm border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.5em] focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
           />
@@ -100,7 +100,7 @@ export default function VerifyEmail() {
 
         <button
           disabled={submitting || code.length !== 6}
-          className="w-full rounded-lg bg-brand-500 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0 disabled:opacity-60"
+          className="w-full rounded-sm bg-ink-900 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0 disabled:opacity-60"
         >
           {submitting ? "Verifying…" : "Verify Email"}
         </button>
@@ -110,7 +110,7 @@ export default function VerifyEmail() {
         type="button"
         onClick={handleResend}
         disabled={resendCooldown > 0}
-        className="mt-6 w-full text-center text-sm font-semibold text-brand-500 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+        className="mt-6 w-full text-center text-sm font-semibold text-ink-900 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
       >
         {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : "Resend code"}
       </button>

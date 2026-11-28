@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Sparkles } from "lucide-react";
+import { X } from "lucide-react";
 import SocialLoginButtons from "./SocialLoginButtons";
 
 // A blurred-backdrop sign-in/sign-up prompt, in the spirit of ChatGPT's
@@ -22,14 +22,14 @@ export default function AuthGate({ variant = "soft", from, title, message, onDis
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-40 flex items-center justify-center p-4"
+        className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-4 sm:items-center"
         style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", backgroundColor: "rgba(15, 23, 42, 0.35)" }}
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.25, ease: [0.22, 0.61, 0.36, 1] }}
-          className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl"
+          className="relative my-auto w-full max-w-sm rounded-sm bg-white p-6 shadow-2xl"
         >
           {dismissable && (
             <button
@@ -41,11 +41,7 @@ export default function AuthGate({ variant = "soft", from, title, message, onDis
               <X className="h-5 w-5" />
             </button>
           )}
-
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-500 text-white">
-            <Sparkles className="h-5 w-5" />
-          </span>
-          <h2 className="mt-4 text-lg font-bold text-ink-900">{title}</h2>
+          <h2 className="text-lg font-bold text-ink-900">{title}</h2>
           <p className="mt-1.5 text-sm text-slate-500">{message}</p>
 
           <div className="mt-5">
@@ -62,14 +58,14 @@ export default function AuthGate({ variant = "soft", from, title, message, onDis
             <Link
               to="/sign-in"
               state={{ from }}
-              className="block w-full rounded-lg bg-brand-500 py-2.5 text-center text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+              className="block w-full rounded-sm bg-ink-900 py-2.5 text-center text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0"
             >
               Sign In
             </Link>
             <Link
               to="/get-started"
               state={{ from }}
-              className="block w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 text-center text-sm font-semibold text-ink-900 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-slate-100"
+              className="block w-full rounded-sm border border-slate-300 bg-concrete-100 py-2.5 text-center text-sm font-semibold text-ink-900 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-slate-100"
             >
               Create Account
             </Link>

@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { Search, Briefcase, BadgeCheck, ArrowRight, SlidersHorizontal, MapPin } from "lucide-react";
 import { api } from "../lib/api";
 import Seo from "../components/Seo";
+import PageHero from "../components/PageHero";
+import CtaBand from "../components/CtaBand";
 import { SkeletonGrid, ExpertCardSkeleton } from "../components/Skeleton";
 import { fadeUp, stagger } from "../lib/motion";
 import { formatLocation } from "../lib/locations";
@@ -102,27 +104,9 @@ export default function Experts() {
       />
 
       {/* Hero */}
-      <section className="bg-gradient-to-r from-ink-900 to-brand-700 py-16 text-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl font-extrabold md:text-5xl"
-          >
-            Expert Directory
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mt-3 max-w-xl text-brand-100"
-          >
-            Connect with verified construction professionals across Rwanda. Engineers,
-            architects, contractors, and more.
-          </motion.p>
-        </div>
-      </section>
+      <PageHero variant={2} title="Find a verified expert" image="/images/home/engineers-reviewing-plans.jpg">
+        Engineers, architects and contractors across Rwanda, each checked by our team and reviewed by real clients.
+      </PageHero>
 
       <section className="mx-auto max-w-7xl px-6 py-10">
         {/* Search */}
@@ -133,7 +117,7 @@ export default function Experts() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search experts by name, profession, or specialization..."
-            className="w-full rounded-xl border border-slate-300 py-3.5 pl-12 pr-4 text-sm shadow-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="w-full rounded-sm border border-slate-300 py-3.5 pl-12 pr-4 text-sm shadow-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           />
         </div>
 
@@ -144,10 +128,10 @@ export default function Experts() {
               key={cat.value}
               type="button"
               onClick={() => setActiveCategory(cat.value)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
+              className={`rounded-sm px-4 py-2 text-sm font-bold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
                 activeCategory === cat.value
-                  ? "bg-brand-500 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  ? "bg-ink-900 text-white"
+                  : "bg-concrete-100 text-ink-900 hover:bg-concrete-200"
               }`}
             >
               {cat.label}
@@ -172,9 +156,9 @@ export default function Experts() {
           <button
             type="button"
             onClick={() => setShowMoreFilters((v) => !v)}
-            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
+            className={`flex h-11 items-center gap-2 rounded-sm border px-4 text-sm font-bold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
               showMoreFilters || activeExtraFilters
-                ? "border-brand-500 bg-brand-50 text-brand-600"
+                ? "border-ink-900 bg-concrete-100 text-ink-900"
                 : "border-slate-300 bg-slate-50 text-ink-900 hover:bg-slate-100"
             }`}
           >
@@ -187,14 +171,14 @@ export default function Experts() {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className="mt-4 flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+            className="mt-4 flex flex-wrap items-end gap-4 rounded-sm border border-slate-200 bg-concrete-50 p-4"
           >
             <label className="text-sm text-slate-600">
               <span className="mb-1 block font-semibold text-ink-900">Minimum Rating</span>
               <select
                 value={minRating}
                 onChange={(e) => setMinRating(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
+                className="rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               >
                 {ratingOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -209,7 +193,7 @@ export default function Experts() {
               <select
                 value={minExperience}
                 onChange={(e) => setMinExperience(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
+                className="rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               >
                 {experienceOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -236,7 +220,7 @@ export default function Experts() {
                   setMinExperience("");
                   setVerifiedOnly(false);
                 }}
-                className="pb-2 text-sm font-semibold text-brand-500 hover:underline"
+                className="pb-2 text-sm font-bold text-ink-700 hover:underline"
               >
                 Clear
               </button>
@@ -258,7 +242,7 @@ export default function Experts() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+              className="rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -291,20 +275,20 @@ export default function Experts() {
                 key={e.id}
                 variants={fadeUp}
                 whileHover={{ y: -4, transition: { duration: 0.3, ease: [0.22, 0.61, 0.36, 1] } }}
-                className="rounded-2xl border border-slate-200 p-6 shadow-sm transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg"
+                className="rounded-sm border border-slate-200 p-6 shadow-sm transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg"
               >
                 <div className="flex items-center gap-4">
                   <div className="relative shrink-0">
                     <Avatar gravatarUrl={e.gravatar_url} avatarUrl={e.avatar_url} name={e.full_name} className="h-16 w-16" />
                     {e.is_verified ? (
-                      <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-white ring-2 ring-white">
+                      <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-ink-900 text-white ring-2 ring-white">
                         <BadgeCheck className="h-4 w-4" />
                       </span>
                     ) : null}
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-ink-900">{e.full_name}</h3>
-                    <p className="text-sm text-brand-500">{e.specialty}</p>
+                    <p className="text-sm text-ink-900">{e.specialty}</p>
                   </div>
                 </div>
 
@@ -329,7 +313,7 @@ export default function Experts() {
 
                 <Link
                   to={`/experts/${e.id}`}
-                  className="mt-5 block rounded-lg bg-brand-500 py-2.5 text-center font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+                  className="mt-5 block rounded-sm bg-ink-900 py-2.5 text-center font-bold text-white transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-ink-700 active:translate-y-0"
                 >
                   View Profile
                 </Link>
@@ -349,7 +333,7 @@ export default function Experts() {
             <button
               type="button"
               onClick={() => setVisibleCount((c) => c + 3)}
-              className="rounded-lg bg-brand-500 px-8 py-3 font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+              className="rounded-sm bg-ink-900 px-8 py-3 font-bold text-white transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-ink-700 active:translate-y-0"
             >
               Load More Experts
             </button>
@@ -358,20 +342,7 @@ export default function Experts() {
       </section>
 
       {/* CTA */}
-      <section className="bg-gradient-to-r from-brand-700 to-brand-400 py-16 text-center text-white">
-        <div className="mx-auto max-w-2xl px-6">
-          <h2 className="text-3xl font-extrabold md:text-4xl">Are You a Construction Professional?</h2>
-          <p className="mt-3 text-brand-50">
-            Join our network of verified experts and grow your business on CivilBridge.
-          </p>
-          <Link
-            to="/join-as-expert"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-brand-600 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-brand-50"
-          >
-            Join as Expert <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+      <CtaBand title="Are you a construction professional?" body="Join our network of verified experts and get matched with clients who need your skills." to="/join-as-expert" label="Join as an expert" />
     </>
   );
 }

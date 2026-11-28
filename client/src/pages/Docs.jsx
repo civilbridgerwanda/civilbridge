@@ -44,7 +44,7 @@ export default function Docs() {
         path="/docs"
       />
 
-      <h1 className="text-4xl font-extrabold text-ink-900">Documentation</h1>
+      <h1 className="text-4xl font-semibold text-ink-900">Documentation</h1>
       <p className="mt-4 text-lg text-slate-600">
         CivilBridge doesn't have a separate docs site yet — the platform itself is the best
         reference. Below is a short overview of each section and what it's for.

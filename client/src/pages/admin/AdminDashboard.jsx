@@ -406,7 +406,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
-      <Seo title="Admin Dashboard" description="CivilBridge admin dashboard." path="/admin" />
+      <Seo noindex title="Admin Dashboard" description="CivilBridge admin dashboard." path="/admin" />
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>

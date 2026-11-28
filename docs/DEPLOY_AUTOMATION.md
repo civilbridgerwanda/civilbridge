@@ -69,7 +69,7 @@ restrict,command="/usr/local/bin/civilbridge-ci-deploy" ssh-ed25519 AAAA...yourk
 forces that one script no matter what is asked.)
 
 **4. Let `deploy.sh` run its two `sudo` lines without a password.** `deploy.sh` uses
-`sudo mkdir` and `sudo rsync` to publish the website. Allow exactly those and
+`sudo mkdir`, `sudo rsync` and `sudo systemctl restart nginx` to publish the website. Allow exactly those and
 nothing more:
 
 ```bash
@@ -80,7 +80,7 @@ sudo visudo -f /etc/sudoers.d/civilbridge-deploy
 Paste this (swap `<DEPLOY_USER>`, and the paths if yours differ), save, exit:
 
 ```
-<DEPLOY_USER> ALL=(root) NOPASSWD: /usr/bin/mkdir -p /var/www/civilbridge-dev-web, /usr/bin/mkdir -p /var/www/civilbridge-prod-web, /usr/bin/rsync -a --delete dist/ /var/www/civilbridge-dev-web/, /usr/bin/rsync -a --delete dist/ /var/www/civilbridge-prod-web/
+<DEPLOY_USER> ALL=(root) NOPASSWD: /usr/bin/mkdir -p /var/www/civilbridge-dev-web, /usr/bin/mkdir -p /var/www/civilbridge-prod-web, /usr/bin/rsync -a --delete dist/ /var/www/civilbridge-dev-web/, /usr/bin/rsync -a --delete dist/ /var/www/civilbridge-prod-web/, /usr/bin/systemctl restart nginx
 ```
 
 `visudo` refuses to save a rule with a syntax error, so a typo can't lock you out.

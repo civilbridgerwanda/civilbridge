@@ -234,7 +234,7 @@ export default function ImageGallery({
                   </span>
                 </>
               ) : (
-                <img src={slot.url} alt={`${alt} - view ${i + 1}`} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={slot.url} alt={`${alt} - view ${i + 1}`} className="h-full w-full object-cover" />
               )}
             </button>
           ))}

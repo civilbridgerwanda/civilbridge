@@ -1,7 +1,8 @@
 import { getIntegrations } from "../../config/integrations.js";
 
 /**
- * Layer 1 language-model provider (Anthropic Messages API). Idle until
+ * Layer 1 language-model provider (Anthropic Messages API, or any OpenAI-style
+ * API such as Gemini, Groq, OpenRouter or Ollama - set CHAT_LLM_FORMAT=openai). Idle until
  * CHAT_PROVIDER=llm and CHAT_LLM_API_KEY are both set - see
  * config/integrations.js. Any failure throws, and chat/index.js falls back to
  * the built-in rules responder, so a provider outage never breaks the chat.
@@ -28,25 +29,68 @@ function toApiMessages(history, message) {
   return merged;
 }
 
+
+// Read the provider's own error text (never contains our key) so the server log says WHY it failed.
+async function failure(response) {
+  let detail = "";
+  try {
+    const raw = await response.text();
+    try {
+      const j = JSON.parse(raw);
+      const e = Array.isArray(j) ? j[0]?.error : j.error;
+      detail = e?.message || raw;
+    } catch {
+      detail = raw;
+    }
+  } catch {
+    /* ignore */
+  }
+  detail = String(detail).replace(/\s+/g, " ").slice(0, 300);
+  return new Error(`Chat model answered HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
+}
+
+async function callAnthropic({ apiKey, model, baseUrl }, history, message, signal) {
+  const response = await fetch(`${baseUrl}/v1/messages`, {
+    method: "POST",
+    headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model, max_tokens: 600, system: SYSTEM_PROMPT, messages: toApiMessages(history, message) }),
+    signal,
+  });
+  if (!response.ok) throw await failure(response);
+  const data = await response.json();
+  return (data.content || [])
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("\n")
+    .trim();
+}
+
+// OpenAI-style chat completions: POST {baseUrl}/chat/completions
+async function callOpenAiStyle({ apiKey, model, baseUrl, reasoningEffort }, history, message, signal) {
+  const response = await fetch(`${baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${apiKey}`, "x-goog-api-key": apiKey, "content-type": "application/json" },
+    body: JSON.stringify({
+      model,
+      max_tokens: 1500,
+      ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...toApiMessages(history, message)],
+    }),
+    signal,
+  });
+  if (!response.ok) throw await failure(response);
+  const data = await response.json();
+  return String(data.choices?.[0]?.message?.content || "").trim();
+}
+
 export async function llmReply({ message, history = [] }) {
-  const { apiKey, model, baseUrl } = getIntegrations().chat.llm;
+  const cfg = getIntegrations().chat.llm;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
+  const timer = setTimeout(() => controller.abort(), cfg.timeoutMs || 40000);
   try {
-    const response = await fetch(`${baseUrl}/v1/messages`, {
-      method: "POST",
-      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: 600, system: SYSTEM_PROMPT, messages: toApiMessages(history, message) }),
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`Chat model answered HTTP ${response.status}`);
-    const data = await response.json();
-    const text = (data.content || [])
-      .filter((block) => block.type === "text")
-      .map((block) => block.text)
-      .join("\n")
-      .trim();
+    const call = cfg.format === "openai" ? callOpenAiStyle : callAnthropic;
+    const text = await call(cfg, history, message, controller.signal);
     if (!text) throw new Error("Chat model returned no text");
     return text;
   } catch (err) {

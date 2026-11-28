@@ -6,6 +6,8 @@ import { api } from "../lib/api";
 import { socket } from "../lib/socket";
 import { fadeUp, stagger } from "../lib/motion";
 import Seo from "../components/Seo";
+import PageHero from "../components/PageHero";
+import CtaBand from "../components/CtaBand";
 import { SkeletonGrid, PropertyCardSkeleton } from "../components/Skeleton";
 import { formatLocation } from "../lib/locations";
 import LocationSelect from "../components/LocationSelect";
@@ -179,27 +181,9 @@ export default function Marketplace() {
       )}
 
       {/* Hero */}
-      <section className="bg-gradient-to-r from-brand-700 to-brand-400 py-16 text-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl font-extrabold md:text-5xl"
-          >
-            Land & Property Marketplace
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mt-3 max-w-xl text-brand-50"
-          >
-            Browse plots of land and properties for sale across Rwanda - houses, commercial
-            buildings, and land ready to build on. Find your perfect investment or dream home.
-          </motion.p>
-        </div>
-      </section>
+      <PageHero variant={1} title="Land and property marketplace" image="/images/home/modern-residential.jpg">
+        Browse plots, houses and commercial buildings for sale across Rwanda. Filter by district and sector, then message the owner.
+      </PageHero>
 
       <section className="mx-auto max-w-7xl px-6 py-10">
         {/* Search */}
@@ -210,7 +194,7 @@ export default function Marketplace() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search properties by location, type, or price..."
-            className="w-full rounded-xl border border-slate-300 py-3.5 pl-12 pr-4 text-sm shadow-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="w-full rounded-sm border border-slate-300 py-3.5 pl-12 pr-4 text-sm shadow-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           />
         </div>
 
@@ -221,10 +205,10 @@ export default function Marketplace() {
               key={cat.value}
               type="button"
               onClick={() => setActiveType(cat.value)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
+              className={`rounded-sm px-4 py-2 text-sm font-bold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
                 activeType === cat.value
-                  ? "bg-brand-500 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  ? "bg-ink-900 text-white"
+                  : "bg-concrete-100 text-ink-900 hover:bg-concrete-200"
               }`}
             >
               {cat.label}
@@ -249,7 +233,7 @@ export default function Marketplace() {
           <select
             value={priceRange}
             onChange={(e) => setPriceRange(e.target.value)}
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+            className="h-11 rounded-sm border border-slate-300 bg-white px-4 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           >
             {priceOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -261,7 +245,7 @@ export default function Marketplace() {
           <select
             value={bedrooms}
             onChange={(e) => setBedrooms(e.target.value)}
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+            className="h-11 rounded-sm border border-slate-300 bg-white px-4 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           >
             <option value="any">Bedrooms</option>
             {bedroomOptions.slice(1).map((opt) => (
@@ -274,9 +258,9 @@ export default function Marketplace() {
           <button
             type="button"
             onClick={() => setShowMoreFilters((v) => !v)}
-            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
+            className={`flex h-11 items-center gap-2 rounded-sm border px-4 text-sm font-bold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
               showMoreFilters
-                ? "border-brand-500 bg-brand-50 text-brand-600"
+                ? "border-ink-900 bg-concrete-100 text-ink-900"
                 : "border-slate-300 bg-slate-50 text-ink-900 hover:bg-slate-100"
             }`}
           >
@@ -289,14 +273,14 @@ export default function Marketplace() {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className="mt-4 flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+            className="mt-4 flex flex-wrap items-end gap-4 rounded-sm border border-slate-200 bg-concrete-50 p-4"
           >
             <label className="text-sm text-slate-600">
               <span className="mb-1 block font-semibold text-ink-900">Bathrooms</span>
               <select
                 value={bathrooms}
                 onChange={(e) => setBathrooms(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
+                className="rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               >
                 {bathroomOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -314,7 +298,7 @@ export default function Marketplace() {
                 placeholder="e.g. 150"
                 value={sizeMin}
                 onChange={(e) => setSizeMin(e.target.value)}
-                className="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
+                className="w-32 rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               />
             </label>
 
@@ -325,7 +309,7 @@ export default function Marketplace() {
                   setBathrooms("any");
                   setSizeMin("");
                 }}
-                className="text-sm font-semibold text-brand-500 hover:underline"
+                className="text-sm font-bold text-ink-700 hover:underline"
               >
                 Clear
               </button>
@@ -347,7 +331,7 @@ export default function Marketplace() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+              className="rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -380,8 +364,8 @@ export default function Marketplace() {
                 key={p.id}
                 variants={fadeUp}
                 whileHover={{ y: -4, transition: { duration: 0.3, ease: [0.22, 0.61, 0.36, 1] } }}
-                className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg ${
-                  justAdded === p.id ? "border-brand-500 ring-2 ring-brand-200" : "border-slate-200"
+                className={`overflow-hidden rounded-sm border bg-white shadow-sm transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg ${
+                  justAdded === p.id ? "border-accent-500 ring-2 ring-accent-300" : "border-slate-200"
                 }`}
               >
                 <Link to={`/marketplace/${p.id}`} className="block">
@@ -395,11 +379,11 @@ export default function Marketplace() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-brand-50 text-brand-300">
+                      <div className="flex h-full w-full items-center justify-center bg-concrete-100 text-slate-400">
                         <MapPin className="h-10 w-10" />
                       </div>
                     )}
-                    <span className="absolute right-3 top-3 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white">
+                    <span className="absolute right-3 top-3 rounded-full bg-ink-900 px-3 py-1 text-xs font-semibold text-white">
                       {badgeLabel(p.property_type)}
                     </span>
                   </div>
@@ -413,7 +397,7 @@ export default function Marketplace() {
                       </p>
                     )}
                     {metaLine(p) && <p className="mt-2 text-sm text-slate-500">{metaLine(p)}</p>}
-                    <p className="mt-3 text-xl font-bold text-brand-500">
+                    <p className="mt-3 text-xl font-bold text-ink-900">
                       {p.currency} {Number(p.price).toLocaleString()}
                     </p>
                   </div>
@@ -434,7 +418,7 @@ export default function Marketplace() {
             <button
               type="button"
               onClick={() => setVisibleCount((c) => c + 3)}
-              className="rounded-lg bg-brand-500 px-8 py-3 font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+              className="rounded-sm bg-ink-900 px-8 py-3 font-bold text-white transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-ink-700 active:translate-y-0"
             >
               Load More
             </button>
@@ -443,20 +427,7 @@ export default function Marketplace() {
       </section>
 
       {/* CTA */}
-      <section className="bg-gradient-to-r from-brand-700 to-brand-400 py-16 text-center text-white">
-        <div className="mx-auto max-w-2xl px-6">
-          <h2 className="text-3xl font-extrabold md:text-4xl">Ready to List Your Property?</h2>
-          <p className="mt-3 text-brand-50">
-            Reach thousands of potential buyers and investors on CivilBridge.
-          </p>
-          <Link
-            to="/list-property"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-brand-600 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-brand-50"
-          >
-            List Property <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+      <CtaBand title="Have a property to sell?" body="List it on CivilBridge and reach buyers and investors across Rwanda." to="/list-property" label="List a property" />
     </div>
   );
 }

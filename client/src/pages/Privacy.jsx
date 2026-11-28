@@ -5,7 +5,7 @@ export default function Privacy() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <Seo title="Privacy Policy" description="How CivilBridge handles your data." path="/privacy" />
 
-      <h1 className="text-4xl font-extrabold text-ink-900">Privacy Policy</h1>
+      <h1 className="text-4xl font-semibold text-ink-900">Privacy Policy</h1>
       <p className="mt-2 text-sm text-tertiary">Last updated: September 17, 2026</p>
 
       <div className="mt-8 max-w-prose space-y-8 text-slate-600">

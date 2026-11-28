@@ -85,7 +85,7 @@ export default function PaymentRequestModal({ title, summary, amount, currency =
     <Modal title={title} onClose={onClose}>
       <div className="rounded-xl bg-slate-50 p-4">
         <p className="text-sm text-slate-600">{summary}</p>
-        <p className="mt-1 text-2xl font-extrabold text-ink-900">
+        <p className="mt-1 text-2xl font-semibold text-ink-900">
           {currency} {Number(amount).toLocaleString()}
         </p>
       </div>

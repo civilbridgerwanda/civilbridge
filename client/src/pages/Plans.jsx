@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { Search, MapPin, SlidersHorizontal, ArrowRight } from "lucide-react";
 import { api } from "../lib/api";
 import Seo from "../components/Seo";
+import PageHero from "../components/PageHero";
+import CtaBand from "../components/CtaBand";
 import { SkeletonGrid, PropertyCardSkeleton } from "../components/Skeleton";
 import { fadeUp, stagger } from "../lib/motion";
 import { formatLocation } from "../lib/locations";
@@ -57,7 +59,7 @@ const sortOptions = [
 const PAGE_SIZE = 5;
 
 function badgeStyle(badge) {
-  if (badge === "new") return "bg-brand-500";
+  if (badge === "new") return "bg-ink-900";
   if (badge === "hot") return "bg-orange-500";
   return null;
 }
@@ -142,27 +144,9 @@ export default function Plans() {
       />
 
       {/* Hero */}
-      <section className="bg-gradient-to-r from-ink-900 to-brand-700 py-16 text-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl font-extrabold md:text-5xl"
-          >
-            Architectural Building Plans
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mt-3 max-w-xl text-brand-100"
-          >
-            Review ready-made architectural plans - drawings, renders, and structural
-            details - and find your perfect design, or generate a custom plan with AI.
-          </motion.p>
-        </div>
-      </section>
+      <PageHero variant={3} title="Building plans, ready to build" image="/images/home/architectural-blueprint.jpg">
+        Review ready-made architectural plans with layouts, renders and structural details, or generate a custom design with AI.
+      </PageHero>
 
       <section className="mx-auto max-w-7xl px-6 py-10">
         {/* Search */}
@@ -173,7 +157,7 @@ export default function Plans() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by location, type, or features..."
-            className="w-full rounded-xl border border-slate-300 py-3.5 pl-12 pr-4 text-sm shadow-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="w-full rounded-sm border border-slate-300 py-3.5 pl-12 pr-4 text-sm shadow-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           />
         </div>
 
@@ -184,10 +168,10 @@ export default function Plans() {
               key={p.value}
               type="button"
               onClick={() => setActivePill(p.value)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
+              className={`rounded-sm px-4 py-2 text-sm font-bold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
                 activePill === p.value
-                  ? "bg-brand-500 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  ? "bg-ink-900 text-white"
+                  : "bg-concrete-100 text-ink-900 hover:bg-concrete-200"
               }`}
             >
               {p.label}
@@ -200,7 +184,7 @@ export default function Plans() {
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+            className="h-11 rounded-sm border border-slate-300 bg-white px-4 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           >
             {typeOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -224,7 +208,7 @@ export default function Plans() {
           <select
             value={priceRange}
             onChange={(e) => setPriceRange(e.target.value)}
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+            className="h-11 rounded-sm border border-slate-300 bg-white px-4 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           >
             {priceOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -236,7 +220,7 @@ export default function Plans() {
           <select
             value={bedrooms}
             onChange={(e) => setBedrooms(e.target.value)}
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+            className="h-11 rounded-sm border border-slate-300 bg-white px-4 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
           >
             <option value="any">Bedrooms</option>
             {bedroomOptions.slice(1).map((opt) => (
@@ -249,9 +233,9 @@ export default function Plans() {
           <button
             type="button"
             onClick={() => setShowMoreFilters((v) => !v)}
-            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
+            className={`flex h-11 items-center gap-2 rounded-sm border px-4 text-sm font-bold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
               showMoreFilters
-                ? "border-brand-500 bg-brand-50 text-brand-600"
+                ? "border-ink-900 bg-concrete-100 text-ink-900"
                 : "border-slate-300 bg-slate-50 text-ink-900 hover:bg-slate-100"
             }`}
           >
@@ -264,14 +248,14 @@ export default function Plans() {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className="mt-4 flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+            className="mt-4 flex flex-wrap items-end gap-4 rounded-sm border border-slate-200 bg-concrete-50 p-4"
           >
             <label className="text-sm text-slate-600">
               <span className="mb-1 block font-semibold text-ink-900">Bathrooms</span>
               <select
                 value={bathrooms}
                 onChange={(e) => setBathrooms(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
+                className="rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               >
                 <option value="any">Any</option>
                 <option value="1">1</option>
@@ -289,7 +273,7 @@ export default function Plans() {
                 placeholder="e.g. 150"
                 value={sizeMin}
                 onChange={(e) => setSizeMin(e.target.value)}
-                className="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
+                className="w-32 rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               />
             </label>
 
@@ -300,7 +284,7 @@ export default function Plans() {
                   setBathrooms("any");
                   setSizeMin("");
                 }}
-                className="text-sm font-semibold text-brand-500 hover:underline"
+                className="text-sm font-bold text-ink-700 hover:underline"
               >
                 Clear
               </button>
@@ -322,7 +306,7 @@ export default function Plans() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-ink-900 focus:border-brand-400 focus:outline-none"
+              className="rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-sm text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -355,7 +339,7 @@ export default function Plans() {
                 key={p.id}
                 variants={fadeUp}
                 whileHover={{ y: -4, transition: { duration: 0.3, ease: [0.22, 0.61, 0.36, 1] } }}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg"
+                className="overflow-hidden rounded-sm border border-slate-200 bg-white transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg"
               >
                 <Link to={`/plans/${p.id}`} className="block">
                   <div className="relative" style={{ aspectRatio: "4 / 3" }}>
@@ -368,7 +352,7 @@ export default function Plans() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-brand-50 text-brand-300">
+                      <div className="flex h-full w-full items-center justify-center bg-concrete-100 text-slate-400">
                         <MapPin className="h-8 w-8" />
                       </div>
                     )}
@@ -390,7 +374,7 @@ export default function Plans() {
 
                     {formatLocation(p) && <p className="mt-2 text-sm text-slate-500">{formatLocation(p)}</p>}
 
-                    <p className="mt-2 text-lg font-bold text-brand-500">
+                    <p className="mt-2 text-lg font-bold text-ink-900">
                       {p.currency} {Number(p.price).toLocaleString()}
                     </p>
                   </div>
@@ -411,7 +395,7 @@ export default function Plans() {
             <button
               type="button"
               onClick={() => setVisibleCount((c) => c + 5)}
-              className="rounded-lg bg-brand-500 px-8 py-3 font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+              className="rounded-sm bg-ink-900 px-8 py-3 font-bold text-white transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-ink-700 active:translate-y-0"
             >
               Load More Plans
             </button>
@@ -420,21 +404,7 @@ export default function Plans() {
       </section>
 
       {/* CTA */}
-      <section className="bg-gradient-to-r from-brand-700 to-brand-400 py-16 text-center text-white">
-        <div className="mx-auto max-w-2xl px-6">
-          <h2 className="text-3xl font-extrabold md:text-4xl">Don't See What You're Looking For?</h2>
-          <p className="mt-3 text-brand-50">
-            Generate a custom plan using our AI-powered design tool, tailored to your
-            budget and requirements.
-          </p>
-          <Link
-            to="/ai-studio"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-brand-600 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-brand-50"
-          >
-            Create Custom Plan <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+      <CtaBand title="Don't see the right plan?" body="Generate a custom plan with our AI design tool, shaped to your budget and requirements." to="/ai-studio" label="Create a custom plan" />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { BadgeCheck, Calculator, Star, ArrowRight } from "lucide-react";
 import { api } from "../lib/api";
 import { socket } from "../lib/socket";
 import { fadeUp, stagger } from "../lib/motion";
+import SectionHead from "./SectionHead";
 import AnimatedCounter from "./AnimatedCounter";
 
 // Real, live numbers - straight from the database via /api/stats/public, never
@@ -79,33 +80,34 @@ export default function LiveCounters() {
   }
 
   return (
-    <section className="border-y border-slate-100 bg-white py-10">
+    <section className="bg-concrete-100 py-20">
+      <SectionHead eyebrow="CivilBridge in numbers" title="Real figures, updated live" className="mb-12" />
       <motion.div
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, amount: 0.3 }}
         variants={stagger}
-        className={`mx-auto grid max-w-5xl gap-4 px-6 sm:grid-cols-2 ${cards.length > 2 ? "lg:grid-cols-3" : ""}`}
+        className={`mx-auto grid max-w-7xl gap-4 px-6 sm:grid-cols-2 ${cards.length > 2 ? "lg:grid-cols-3" : ""}`}
       >
         {cards.map((c) => {
           const Icon = c.icon;
           const loading = stats === null;
           const isEmpty = !loading && c.empty && !c.value;
           return (
-            <motion.div key={c.key} variants={fadeUp} className="relative flex items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-6">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+            <motion.div key={c.key} variants={fadeUp} className="relative flex items-center gap-4 rounded-sm border-l-4 border-accent-500 bg-concrete-100 p-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-ink-900 text-accent-500">
                 <Icon className="h-6 w-6" />
               </span>
               <div className="min-w-0">
                 {loading ? (
                   <div className="h-8 w-16 animate-pulse rounded bg-slate-200" />
                 ) : isEmpty ? (
-                  <Link to={c.empty.to} className="group inline-flex items-center gap-1.5 text-lg font-bold text-brand-600 hover:underline">
+                  <Link to={c.empty.to} className="group inline-flex items-center gap-1.5 text-lg font-bold text-ink-900 underline decoration-accent-500 decoration-2 underline-offset-4">
                     {c.empty.text}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 ) : (
-                  <p className="text-3xl font-extrabold text-ink-900">
+                  <p className="font-display text-4xl font-semibold text-ink-900">
                     {c.display ?? <AnimatedCounter to={c.value} />}
                   </p>
                 )}

@@ -73,7 +73,7 @@ export default function Payments() {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-ink-900">Payments</h1>
+          <h1 className="text-3xl font-semibold text-ink-900">Payments</h1>
           <p className="mt-1 text-slate-500">Your payment history on CivilBridge.</p>
         </div>
         <button

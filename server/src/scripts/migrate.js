@@ -156,6 +156,14 @@ async function migrate() {
     process.exitCode = 1;
     return;
   }
+  const dbName = process.env.DB_NAME;
+  if (!dbName) {
+    console.error("❌ DB_NAME is not set in server/.env");
+    process.exitCode = 1;
+    return;
+  }
+  // schema.sql must not create or select a database: dev and prod each have
+  // their own (civilbridge_dev / civilbridge_prod), chosen by DB_NAME.
   const schemaSql = sql.slice(0, markerIndex);
   const seedSql = sql.slice(markerIndex);
 
@@ -170,16 +178,17 @@ async function migrate() {
   }
 
   console.log(`Connecting to MySQL at ${process.env.DB_HOST || "127.0.0.1"}:${process.env.DB_PORT || 3306}...`);
+  console.log(`Database: ${dbName}`);
 
   let connection;
   try {
-    // Connect WITHOUT selecting a database yet, since schema.sql itself
-    // creates the database with `CREATE DATABASE IF NOT EXISTS`.
+    // The database must already exist (created once by hand).
     connection = await mysql.createConnection({
       host: process.env.DB_HOST || "127.0.0.1",
       port: process.env.DB_PORT || 3306,
       user: process.env.DB_USER || "root",
       password: process.env.DB_PASSWORD || "",
+      database: dbName,
       multipleStatements: true,
     });
   } catch (err) {
@@ -191,6 +200,8 @@ async function migrate() {
           "DB_PASSWORD= (empty) in server/.env, or use whatever password you set for\n" +
           "root when you installed MySQL."
       );
+    } else if (err.code === "ER_BAD_DB_ERROR") {
+      console.error(`\nThe database "${dbName}" does not exist. Create it first or check DB_NAME in server/.env.`);
     } else if (err.code === "ECONNREFUSED") {
       console.error(
         "\nCouldn't reach MySQL at all - make sure your MySQL server is actually\n" +
@@ -203,7 +214,7 @@ async function migrate() {
   }
 
   try {
-    console.log("1/3  Creating database and tables...");
+    console.log("1/3  Creating database tables...");
     await connection.query(schemaSql);
 
     console.log("2/3  Backfilling any columns added since your last migrate...");
@@ -213,7 +224,25 @@ async function migrate() {
       } catch (err) {
         // Column, or (for the UNIQUE KEY backfills) constraint, already
         // exists from a previous migrate run - fine either way.
-        if (err.code !== "ER_DUP_FIELDNAME" && err.code !== "ER_DUP_KEYNAME") throw err;
+        if (err.code === "ER_DUP_FIELDNAME" || err.code === "ER_DUP_KEYNAME") continue;
+
+        // An older database that was migrated several times before these
+        // UNIQUE keys existed already holds duplicate sample rows, so adding
+        // the key fails. Remove the extra copies (keeping one per value) and
+        // retry once.
+        const m = err.code === "ER_DUP_ENTRY" &&
+          statement.match(/^ALTER TABLE (\w+) ADD UNIQUE KEY \w+ \((\w+)\)$/);
+        if (!m) throw err;
+        const [, table, col] = m;
+        console.log(`     Removing duplicate ${table} rows (same ${col}) so the unique key can be added...`);
+        await connection.query(
+          `DELETE a FROM ${table} a JOIN ${table} b ON a.${col} = b.${col} AND a.id > b.id`
+        );
+        try {
+          await connection.query(statement);
+        } catch (retryErr) {
+          if (retryErr.code !== "ER_DUP_KEYNAME") throw retryErr;
+        }
       }
     }
 

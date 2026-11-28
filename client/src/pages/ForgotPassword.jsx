@@ -53,15 +53,15 @@ export default function ForgotPassword() {
       heading="Reset Your Password"
       subheading={step === "request" ? "Enter your email to get a reset code" : `Enter the code sent to ${email}`}
     >
-      <Seo title="Reset Password" description="Reset your CivilBridge account password." path="/forgot-password" />
+      <Seo noindex title="Reset Password" description="Reset your CivilBridge account password." path="/forgot-password" />
 
       {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600" role="alert">
+        <p className="mb-4 rounded-sm bg-red-50 px-4 py-2 text-sm text-red-600" role="alert">
           {error}
         </p>
       )}
       {info && step === "reset" && (
-        <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-600">{info}</p>
+        <p className="mb-4 rounded-sm bg-emerald-50 px-4 py-2 text-sm text-emerald-600">{info}</p>
       )}
 
       {step === "request" ? (
@@ -72,7 +72,7 @@ export default function ForgotPassword() {
               type="email"
               required
               placeholder="you@example.com"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+              className="mt-1 w-full rounded-sm border border-slate-300 px-4 py-2.5 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -80,7 +80,7 @@ export default function ForgotPassword() {
 
           <button
             disabled={submitting}
-            className="w-full rounded-lg bg-brand-500 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0 disabled:opacity-60"
+            className="w-full rounded-sm bg-ink-900 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0 disabled:opacity-60"
           >
             {submitting ? "Sending…" : "Send Reset Code"}
           </button>
@@ -95,7 +95,7 @@ export default function ForgotPassword() {
               pattern="[0-9]{6}"
               maxLength={6}
               placeholder="123456"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.5em] focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+              className="mt-1 w-full rounded-sm border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.5em] focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             />
@@ -109,7 +109,7 @@ export default function ForgotPassword() {
                 required
                 minLength={8}
                 placeholder="At least 8 characters"
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 pr-10 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                className="w-full rounded-sm border border-slate-300 px-4 py-2.5 pr-10 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
@@ -126,7 +126,7 @@ export default function ForgotPassword() {
 
           <button
             disabled={submitting || code.length !== 6}
-            className="w-full rounded-lg bg-brand-500 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0 disabled:opacity-60"
+            className="w-full rounded-sm bg-ink-900 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0 disabled:opacity-60"
           >
             {submitting ? "Resetting…" : "Reset Password"}
           </button>
@@ -134,7 +134,7 @@ export default function ForgotPassword() {
           <button
             type="button"
             onClick={() => setStep("request")}
-            className="w-full text-center text-sm font-semibold text-brand-500 hover:underline"
+            className="w-full text-center text-sm font-semibold text-ink-900 hover:underline"
           >
             Use a different email
           </button>
@@ -143,7 +143,7 @@ export default function ForgotPassword() {
 
       <p className="mt-6 text-center text-sm text-slate-500">
         Remembered your password?{" "}
-        <Link to="/sign-in" className="font-semibold text-brand-500 hover:underline">
+        <Link to="/sign-in" className="font-semibold text-ink-900 hover:underline">
           Sign in
         </Link>
       </p>

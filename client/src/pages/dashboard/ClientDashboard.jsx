@@ -135,7 +135,7 @@ export default function ClientDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
-      <Seo title="My Dashboard" description="Your CivilBridge estimates." path="/dashboard" />
+      <Seo noindex title="My Dashboard" description="Your CivilBridge estimates." path="/dashboard" />
 
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold text-ink-900">Welcome back, {user?.full_name?.split(" ")[0]}</h1>

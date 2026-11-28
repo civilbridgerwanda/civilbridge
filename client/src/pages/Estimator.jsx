@@ -21,6 +21,7 @@ import { api } from "../lib/api";
 import { trackEvent } from "../lib/analytics";
 import { fadeUp, stagger } from "../lib/motion";
 import Seo from "../components/Seo";
+import PageHero from "../components/PageHero";
 import LocationSelect from "../components/LocationSelect";
 import { useAuth } from "../lib/AuthContext";
 import { rwf } from "../lib/usePricing";
@@ -285,48 +286,32 @@ export default function Estimator() {
         path="/estimator"
       />
 
-      {/* Hero */}
-      <section className="bg-gradient-to-r from-ink-900 to-brand-700 py-16 text-center text-white">
-        <div className="mx-auto max-w-3xl px-6">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl font-extrabold md:text-5xl"
-          >
-            Smart Construction Cost Estimator
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mt-4 text-brand-100"
-          >
-            Upload your plan and get accurate, Rwanda-specific cost estimates - analysed by our engine and verified by
-            expert engineers.
-          </motion.p>
-          {allowance && (
-            <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-4 py-1.5 text-sm">
-              {allowance.unlimited ? (
-                <span>Unlimited estimates{allowance.priority && " · priority review"}</span>
-              ) : (
-                <span>
-                  {allowance.remaining} of {allowance.monthly_limit} free estimate{allowance.monthly_limit === 1 ? "" : "s"} left this month
-                </span>
-              )}
-              {allowance.paid_credits > 0 && <span>· {allowance.paid_credits} purchased</span>}
-              {allowance.drawing_credits > 0 && <span>· {allowance.drawing_credits} drawing set{allowance.drawing_credits === 1 ? "" : "s"}</span>}
-            </p>
-          )}
-        </div>
-      </section>
+      <PageHero variant={3} eyebrow="Estimator" title="Smart Construction Cost Estimator">
+        <p>
+          Upload your plan and get accurate, Rwanda-specific cost estimates - analysed by our engine and verified by
+          expert engineers.
+        </p>
+        {allowance && (
+          <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm text-ink-900">
+            {allowance.unlimited ? (
+              <span>Unlimited estimates{allowance.priority && " · priority review"}</span>
+            ) : (
+              <span>
+                {allowance.remaining} of {allowance.monthly_limit} free estimate{allowance.monthly_limit === 1 ? "" : "s"} left this month
+              </span>
+            )}
+            {allowance.paid_credits > 0 && <span>· {allowance.paid_credits} purchased</span>}
+            {allowance.drawing_credits > 0 && <span>· {allowance.drawing_credits} drawing set{allowance.drawing_credits === 1 ? "" : "s"}</span>}
+          </p>
+        )}
+      </PageHero>
 
       {/* Two steps, side by side. Step 1 (upload) is always open; step 2
           (project details + submit) stays locked until a file has actually
           been uploaded. Everything they unlock appears directly underneath. */}
-      <section className="bg-slate-50 py-16">
+      <section className="bg-concrete-100 py-16">
         <div className="mx-auto max-w-4xl px-6 text-center">
-          <h2 className="text-3xl font-extrabold text-ink-900">Start with your plan</h2>
+          <h2 className="text-3xl font-semibold text-ink-900">Start with your plan</h2>
           <p className="mt-2 text-slate-500">Upload a file to unlock the estimator</p>
 
           <motion.div
@@ -356,7 +341,7 @@ export default function Estimator() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-6 text-left">
             {/* --- Upload area (the gate) --- */}
-            <div ref={uploadRef} className="rounded-2xl border border-slate-200 bg-white p-8">
+            <div ref={uploadRef} className="rounded-sm border border-slate-200 bg-white p-8">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-bold text-ink-900">Upload Your Plan</h3>
                 {unlocked && (
@@ -367,7 +352,7 @@ export default function Estimator() {
               </div>
 
               {upload.status === "done" ? (
-                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-3">
                   <span className="flex min-w-0 items-center gap-3">
                     <FileIcon className="h-5 w-5 shrink-0 text-emerald-600" />
                     <span className="min-w-0">
@@ -378,7 +363,7 @@ export default function Estimator() {
                   <button
                     type="button"
                     onClick={clearFile}
-                    className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-white hover:text-red-600"
+                    className="flex shrink-0 items-center gap-1 rounded-sm px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-white hover:text-red-600"
                   >
                     <X className="h-3.5 w-3.5" /> Replace
                   </button>
@@ -392,17 +377,17 @@ export default function Estimator() {
                     }}
                     onDragLeave={() => setDragging(false)}
                     onDrop={onDrop}
-                    className={`mt-4 rounded-xl border-2 border-dashed px-4 py-12 text-center transition-colors duration-200 ${
+                    className={`mt-4 rounded-sm border-2 border-dashed px-4 py-12 text-center transition-colors duration-200 ${
                       dragging
-                        ? "border-brand-500 bg-brand-50"
+                        ? "border-ink-900 bg-concrete-100"
                         : nudge
                           ? "animate-pulse border-amber-400 bg-amber-50"
-                          : "border-slate-300 hover:border-brand-400 hover:bg-brand-50"
+                          : "border-slate-300 hover:border-ink-700 hover:bg-concrete-100"
                     }`}
                   >
                     {upload.status === "uploading" ? (
                       <div className="flex flex-col items-center gap-2 text-slate-600">
-                        <Loader2 className="h-7 w-7 animate-spin text-brand-500" />
+                        <Loader2 className="h-7 w-7 animate-spin text-ink-900" />
                         <p className="text-sm font-semibold">Uploading {upload.file?.name}…</p>
                         <p className="text-xs text-slate-400">Checking the file as it arrives</p>
                       </div>
@@ -428,7 +413,7 @@ export default function Estimator() {
                         <button
                           type="button"
                           onClick={needSignIn}
-                          className="rounded-lg bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+                          className="rounded-sm bg-ink-900 px-5 py-2 text-sm font-semibold text-white hover:bg-ink-700"
                         >
                           Sign in to continue
                         </button>
@@ -440,7 +425,7 @@ export default function Estimator() {
               )}
 
               {upload.error && (
-                <p className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                <p className="mt-3 flex items-start gap-2 rounded-sm bg-red-50 px-4 py-2.5 text-sm text-red-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   {upload.error}
                 </p>
@@ -451,7 +436,7 @@ export default function Estimator() {
             <div ref={detailsRef} className="relative">
               <fieldset
                 disabled={!unlocked || submitting}
-                className={`rounded-2xl border bg-white p-8 transition-[opacity,border-color] duration-300 ${
+                className={`rounded-sm border bg-white p-8 transition-[opacity,border-color] duration-300 ${
                   unlocked ? "border-slate-200" : "border-slate-200 opacity-50"
                 }`}
               >
@@ -464,7 +449,7 @@ export default function Estimator() {
                       required
                       maxLength={200}
                       placeholder="e.g. Kimironko family house"
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
+                      className="mt-1 w-full rounded-sm border border-slate-300 px-3 py-2.5 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200 disabled:bg-concrete-100"
                       value={form.project_name}
                       onChange={(e) => setForm({ ...form, project_name: e.target.value })}
                     />
@@ -472,7 +457,7 @@ export default function Estimator() {
                   <div className="min-w-0">
                     <label className="block text-sm font-semibold text-ink-900">Project type</label>
                     <select
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
+                      className="mt-1 w-full rounded-sm border border-slate-300 px-3 py-2.5 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200 disabled:bg-concrete-100"
                       value={form.project_type}
                       onChange={(e) => setForm({ ...form, project_type: e.target.value })}
                     >
@@ -501,7 +486,7 @@ export default function Estimator() {
                       type="number"
                       min="0"
                       placeholder="e.g. 50000000"
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
+                      className="mt-1 w-full rounded-sm border border-slate-300 px-3 py-2.5 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200 disabled:bg-concrete-100"
                       value={form.budget_range}
                       onChange={(e) => setForm({ ...form, budget_range: e.target.value })}
                     />
@@ -512,7 +497,7 @@ export default function Estimator() {
                       type="number"
                       min="0"
                       placeholder="e.g. 500"
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
+                      className="mt-1 w-full rounded-sm border border-slate-300 px-3 py-2.5 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200 disabled:bg-concrete-100"
                       value={form.land_size}
                       onChange={(e) => setForm({ ...form, land_size: e.target.value })}
                     />
@@ -525,15 +510,15 @@ export default function Estimator() {
                     rows={3}
                     maxLength={2000}
                     placeholder="Anything the plan doesn't show: finishes you want, site conditions, phases…"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
+                    className="mt-1 w-full rounded-sm border border-slate-300 px-3 py-2.5 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200 disabled:bg-concrete-100"
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                   />
                 </div>
 
-                <div className="mt-5 rounded-xl border border-brand-100 bg-brand-50 p-5">
+                <div className="mt-5 rounded-sm border border-concrete-200 bg-concrete-100 p-5">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-white">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-ink-900 text-white">
                       <MapPin className="h-4 w-4" />
                     </span>
                     <div>
@@ -543,14 +528,14 @@ export default function Estimator() {
                   </div>
                   <input
                     placeholder="e.g. 1/02/03/04/567"
-                    className="mt-4 w-full rounded-lg border border-brand-200 bg-white px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50"
+                    className="mt-4 w-full rounded-sm border border-brand-200 bg-white px-3 py-2.5 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200 disabled:bg-concrete-100"
                     value={form.upi}
                     onChange={(e) => setForm({ ...form, upi: e.target.value })}
                   />
                 </div>
 
                 {submitError && (
-                  <p className="mt-4 flex items-start gap-2 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                  <p className="mt-4 flex items-start gap-2 rounded-sm bg-red-50 px-4 py-2.5 text-sm text-red-700">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     {submitError}
                   </p>
@@ -560,19 +545,19 @@ export default function Estimator() {
                     estimate - free, bought, or included in a subscription. */}
                 {prices && (
                   <label
-                    className={`mt-5 flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
-                      wantDrawings ? "border-brand-500 bg-brand-50" : "border-slate-200 hover:border-slate-300"
+                    className={`mt-5 flex cursor-pointer items-start gap-3 rounded-sm border p-4 transition-colors ${
+                      wantDrawings ? "border-ink-900 bg-concrete-100" : "border-slate-200 hover:border-slate-300"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={wantDrawings}
                       onChange={(e) => setWantDrawings(e.target.checked)}
-                      className="mt-1 h-4 w-4 accent-brand-500"
+                      className="mt-1 h-4 w-4 accent-ink-900"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2 font-semibold text-ink-900">
-                        <Ruler className="h-4 w-4 text-brand-500" /> Add CAD-ready drawings
+                        <Ruler className="h-4 w-4 text-ink-900" /> Add CAD-ready drawings
                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">
                           {isAdmin || allowance?.drawing_credits > 0 ? "Included - you have one ready" : `+ ${rwf(prices.drawings_addon)}`}
                         </span>
@@ -592,7 +577,7 @@ export default function Estimator() {
                     pending={paymentPending}
                   />
                 ) : needsDrawingsPayment ? (
-                  <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-center">
+                  <div className="mt-6 rounded-sm border border-amber-200 bg-amber-50 p-5 text-center">
                     <p className="font-semibold text-ink-900">Pay for the drawing set to continue</p>
                     <p className="mt-1 text-sm text-slate-600">
                       The CAD drawing set is a {rwf(prices.drawings_addon)} add-on. Once we confirm your payment you can
@@ -602,14 +587,14 @@ export default function Estimator() {
                     <button
                       type="button"
                       onClick={() => openPurchase("drawings_addon")}
-                      className="mt-4 rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-600"
+                      className="mt-4 rounded-sm bg-ink-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-ink-700"
                     >
                       Pay {rwf(prices.drawings_addon)}
                     </button>
                   </div>
                 ) : (
                   <button
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0 disabled:translate-y-0 disabled:opacity-60 disabled:hover:shadow-none"
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-sm bg-ink-900 py-3 font-semibold text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0 disabled:translate-y-0 disabled:opacity-60 disabled:hover:shadow-none"
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                     {submitting ? "Submitting…" : "Start analysis"}
@@ -625,7 +610,7 @@ export default function Estimator() {
                 <button
                   type="button"
                   onClick={pokeLockedStep}
-                  className="absolute inset-0 flex items-center justify-center rounded-2xl"
+                  className="absolute inset-0 flex items-center justify-center rounded-sm"
                   aria-label="Upload a plan to unlock these fields"
                 >
                   <span className="flex items-center gap-2 rounded-full bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white shadow-lg">
@@ -642,7 +627,7 @@ export default function Estimator() {
           the panel, always visible regardless of progress. */}
       <section className="py-16">
         <div className="mx-auto max-w-5xl px-6 text-center">
-          <h2 className="text-3xl font-extrabold text-ink-900">What You'll Get</h2>
+          <h2 className="text-3xl font-semibold text-ink-900">What You'll Get</h2>
           <p className="mt-2 text-slate-500">Comprehensive cost intelligence for informed decisions</p>
 
           <motion.div
@@ -696,25 +681,25 @@ function StepCard({ icon: Icon, step, title, body, state, onClick }) {
       whileHover={locked ? undefined : { y: -4, transition: { duration: 0.3, ease: [0.22, 0.61, 0.36, 1] } }}
       onClick={onClick}
       aria-disabled={locked}
-      className={`rounded-2xl border-2 bg-white p-8 text-left transition-[border-color,box-shadow,opacity] duration-300 ease-[cubic-bezier(.22,.61,.36,1)] ${
+      className={`rounded-sm border-2 bg-white p-8 text-left transition-[border-color,box-shadow,opacity] duration-300 ease-[cubic-bezier(.22,.61,.36,1)] ${
         locked
           ? "border-slate-200 opacity-70"
           : done
             ? "border-emerald-300 hover:shadow-lg"
-            : "border-brand-500 ring-2 ring-brand-100 hover:shadow-lg"
+            : "border-ink-900 ring-2 ring-concrete-200 hover:shadow-lg"
       }`}
     >
       <div className="flex items-start justify-between">
         <span
-          className={`flex h-12 w-12 items-center justify-center rounded-xl text-white ${
-            locked ? "bg-slate-400" : done ? "bg-emerald-500" : "bg-brand-500"
+          className={`flex h-12 w-12 items-center justify-center rounded-sm text-white ${
+            locked ? "bg-slate-400" : done ? "bg-emerald-500" : "bg-ink-900"
           }`}
         >
           <Icon className="h-6 w-6" />
         </span>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-            locked ? "bg-slate-100 text-slate-500" : done ? "bg-emerald-100 text-emerald-700" : "bg-brand-100 text-brand-700"
+            locked ? "bg-slate-100 text-slate-500" : done ? "bg-emerald-100 text-emerald-700" : "bg-concrete-200 text-ink-800"
           }`}
         >
           {locked ? <Lock className="h-3 w-3" /> : done ? <CheckCircle2 className="h-3 w-3" /> : null}

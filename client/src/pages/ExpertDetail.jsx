@@ -160,7 +160,7 @@ export default function ExpertDetail() {
             {expert.portfolio.map((item) => (
               <div key={item.id} className="rounded-2xl border border-slate-200 p-5">
                 {item.image_url && (
-                  <img src={item.image_url} alt={item.title} className="mb-3 h-40 w-full rounded-lg object-cover" />
+                  <img loading="lazy" decoding="async" src={item.image_url} alt={item.title} className="mb-3 h-40 w-full rounded-lg object-cover" />
                 )}
                 <p className="font-bold text-ink-900">{item.title}</p>
                 {item.description && <p className="mt-1 text-sm text-slate-500">{item.description}</p>}

@@ -25,7 +25,9 @@
 module.exports = {
   apps: [
     {
-      name: "civilbridge-prod-api", // rename to civilbridge-dev-api in the dev checkout
+      // deploy.sh sets PM2_NAME (civilbridge-dev-api / civilbridge-prod-api), so
+      // the same file works unchanged in both checkouts.
+      name: process.env.PM2_NAME || "civilbridge-prod-api",
       cwd: "./server",
       script: "src/index.js",
       // The app reads config from server/.env itself (via dotenv) - this

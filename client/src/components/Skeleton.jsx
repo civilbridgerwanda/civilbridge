@@ -9,7 +9,7 @@ export function SkeletonLine({ className = "" }) {
 
 export function PropertyCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200">
+    <div className="overflow-hidden rounded-sm border border-slate-200">
       <div className="animate-pulse bg-slate-200" style={{ aspectRatio: "4 / 3" }} />
       <div className="p-5">
         <SkeletonLine className="h-5 w-3/4" />
@@ -23,7 +23,7 @@ export function PropertyCardSkeleton() {
 
 export function ExpertCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-slate-200 p-6">
+    <div className="rounded-sm border border-slate-200 p-6">
       <SkeletonLine className="h-5 w-2/3" />
       <SkeletonLine className="mt-2 h-4 w-1/3" />
       <SkeletonLine className="mt-4 h-4 w-full" />
@@ -62,14 +62,66 @@ export function AIStudioSkeleton() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="h-[55vh] min-h-[360px] rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="h-[55vh] min-h-[360px] rounded-sm border border-slate-200 bg-white p-6">
           <SkeletonLine className="h-4 w-2/3" />
           <SkeletonLine className="mt-4 h-4 w-1/2" />
         </div>
-        <div className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="h-fit rounded-sm border border-slate-200 bg-white p-5">
           <SkeletonLine className="h-4 w-16" />
           <SkeletonLine className="mt-4 h-9 w-full rounded-lg" />
         </div>
+      </div>
+    </div>
+  );
+}
+
+export function PricingCardSkeleton() {
+  return (
+    <div className="rounded-sm border border-slate-200 bg-white p-8">
+      <SkeletonLine className="h-5 w-1/3" />
+      <SkeletonLine className="mt-3 h-4 w-2/3" />
+      <SkeletonLine className="mt-6 h-9 w-1/2" />
+      {[0, 1, 2, 3].map((i) => (
+        <SkeletonLine key={i} className="mt-4 h-4 w-5/6" />
+      ))}
+      <SkeletonLine className="mt-8 h-11 w-full" />
+    </div>
+  );
+}
+
+// Generic page placeholder used as the route-level fallback while a page's
+// code downloads: title band + a row of cards, in the site's own colours.
+export function PageSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading">
+      <div className="border-b border-slate-200 bg-concrete-100 py-16">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-6">
+          <SkeletonLine className="h-3 w-24" />
+          <SkeletonLine className="h-9 w-3/4" />
+          <SkeletonLine className="h-4 w-1/2" />
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-7xl gap-6 px-6 py-14 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <PropertyCardSkeleton key={i} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Block placeholder for home-page sections that wait on the API.
+export function SectionSkeleton({ cards = 4, className = "" }) {
+  return (
+    <div className={`mx-auto max-w-7xl px-6 py-20 ${className}`} aria-busy="true">
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-3">
+        <SkeletonLine className="h-3 w-24" />
+        <SkeletonLine className="h-8 w-2/3" />
+      </div>
+      <div className={`mt-12 grid gap-6 sm:grid-cols-2 ${cards >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        {Array.from({ length: cards }).map((_, i) => (
+          <ExpertCardSkeleton key={i} />
+        ))}
       </div>
     </div>
   );

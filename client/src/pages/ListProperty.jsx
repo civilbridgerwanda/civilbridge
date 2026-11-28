@@ -74,7 +74,7 @@ export default function ListProperty() {
     <div className="mx-auto max-w-2xl px-6 py-12">
       <Seo title="List Your Property" description="List your property on CivilBridge and reach buyers across Rwanda." path="/list-property" />
 
-      <h1 className="text-3xl font-extrabold text-ink-900">List Your Property</h1>
+      <h1 className="text-3xl font-semibold text-ink-900">List Your Property</h1>
       <p className="mt-2 text-slate-500">Reach thousands of potential buyers and investors on CivilBridge.</p>
 
       {error && (

@@ -51,7 +51,7 @@ export default function EstimatePurchasePanel({ prices, resetsAt, onBuy, pending
                 )}
               </div>
               <p className="mt-2 flex-1 text-sm text-slate-500">{o.body}</p>
-              <p className="mt-3 text-2xl font-extrabold text-ink-900">{o.price ? rwf(o.price) : "-"}</p>
+              <p className="mt-3 text-2xl font-semibold text-ink-900">{o.price ? rwf(o.price) : "-"}</p>
               <button
                 type="button"
                 disabled={!o.price}

@@ -57,7 +57,7 @@ npm run migrate
 
 echo "==> Restarting backend (PM2)..."
 cd ..
-pm2 restart "$PM2_NAME" || pm2 start deploy/ecosystem.config.cjs --name "$PM2_NAME"
+pm2 restart "$PM2_NAME" --update-env || PM2_NAME="$PM2_NAME" pm2 start deploy/ecosystem.config.cjs
 
 echo "==> Installing frontend dependencies and building..."
 cd client
@@ -67,6 +67,10 @@ npm run build
 echo "==> Deploying built frontend to Nginx's web root..."
 sudo mkdir -p "$WEB_ROOT"
 sudo rsync -a --delete dist/ "$WEB_ROOT/"
+
+# A full restart (not reload) so Nginx drops file handles to the files rsync
+# --delete just removed; otherwise it can keep serving a stale/raw index.html.
+sudo systemctl restart nginx
 
 cd ..
 echo ""

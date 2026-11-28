@@ -192,7 +192,7 @@ export default function PlanDetail() {
                   </span>
                 )}
               </div>
-              <h1 className="mt-3 max-w-2xl text-2xl font-extrabold text-white sm:text-4xl">{plan.title}</h1>
+              <h1 className="mt-3 max-w-2xl text-2xl font-semibold text-white sm:text-4xl">{plan.title}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-white/80">
                 {formatLocation(plan) && (
                   <span className="flex items-center gap-1.5">
@@ -285,7 +285,7 @@ export default function PlanDetail() {
           <div className="space-y-5 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <p className="text-xs font-semibold uppercase text-slate-400">Starting Construction Estimate</p>
-              <p className="text-2xl font-extrabold text-brand-500">
+              <p className="text-2xl font-semibold text-brand-500">
                 {plan.currency} {Number(plan.price).toLocaleString()}
               </p>
               {plan.license_price && (

@@ -78,6 +78,7 @@ export const api = {
 
   // Homepage counters (public, real numbers).
   getPublicStats: () => request("/stats/public"),
+  getTestimonials: () => request("/stats/testimonials"),
 
   // Tour request / enquiry for a property - recorded server-side and routed to support.
   requestPropertyVisit: (id, payload, token) =>

@@ -63,7 +63,7 @@ export default function PropertyOwnerDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
-      <Seo title="My Properties" description="Manage the properties you've listed on CivilBridge." path="/my-properties" />
+      <Seo noindex title="My Properties" description="Manage the properties you've listed on CivilBridge." path="/my-properties" />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -129,7 +129,7 @@ export default function PropertyOwnerDashboard() {
                 <div key={p.id} className="overflow-hidden rounded-2xl border border-slate-200 transition-shadow duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-md">
                   <div className="relative" style={{ aspectRatio: "16 / 9" }}>
                     {p.image_url ? (
-                      <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
+                      <img loading="lazy" decoding="async" src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-violet-50 text-violet-300">
                         <Building2 className="h-10 w-10" />

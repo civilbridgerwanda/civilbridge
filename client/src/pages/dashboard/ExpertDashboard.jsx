@@ -198,7 +198,7 @@ export default function ExpertDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
-      <Seo title="Expert Dashboard" description="Manage your CivilBridge expert profile and reviews." path="/expert-dashboard" />
+      <Seo noindex title="Expert Dashboard" description="Manage your CivilBridge expert profile and reviews." path="/expert-dashboard" />
 
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold text-ink-900">Expert Dashboard</h1>
@@ -235,7 +235,7 @@ export default function ExpertDashboard() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {profile.avatar_url ? (
-                    <img src={profile.avatar_url} alt={profile.full_name} className="h-16 w-16 rounded-full object-cover" />
+                    <img loading="lazy" decoding="async" src={profile.avatar_url} alt={profile.full_name} className="h-16 w-16 rounded-full object-cover" />
                   ) : (
                     <div className={`flex h-16 w-16 items-center justify-center rounded-full text-xl font-bold text-white ${theme.avatar}`}>
                       {profile.full_name?.[0]}

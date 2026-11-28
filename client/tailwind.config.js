@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ["Sora", "ui-sans-serif", "system-ui", "sans-serif"],
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Roboto", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["Roboto", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
         // Derived directly from the CivilBridge bridge logo's navy (#03204C)
@@ -21,8 +21,27 @@ export default {
           800: "#02122a",
           900: "#010d1e",
         },
+        // Site Ink - the deep blue-black used for hero/footer surfaces
+        // and all primary text.
         ink: {
-          900: "#0f172a",
+          700: "#1c4590",
+          800: "#0a2558",
+          900: "#0c2d6b",
+          950: "#071a3f",
+        },
+        // Safety Amber - the hard-hat yellow. Reserved for the one primary
+        // action per screen and for measurement marks; always paired with
+        // ink text (never white) so contrast holds.
+        accent: {
+          300: "#ffd166",
+          400: "#ffc233",
+          500: "#ffb000",
+          600: "#e69d00",
+        },
+        concrete: {
+          50: "#f6f7f9",
+          100: "#f1f2f4",
+          200: "#e1e4e8",
         },
         // Sparingly used accent for the trust/stats band - a classic
         // navy + gold pairing that reads as "established, credible"
@@ -52,6 +71,10 @@ export default {
       // The navy-to-slate diagonal used on the Marketplace/Expert Directory
       // cards, promoted to a shared utility so it reads as one deliberate
       // surface treatment instead of one-off gradients per section.
+      keyframes: {
+        "tick-slide": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
+      },
+      animation: { "tick-slide": "tick-slide 0.9s cubic-bezier(.22,.61,.36,1) 0.5s both" },
       backgroundImage: {
         "brand-gradient": "linear-gradient(to bottom right, #010d1e, #031b41, #4f6382)",
       },

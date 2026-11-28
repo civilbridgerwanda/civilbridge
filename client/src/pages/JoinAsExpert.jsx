@@ -80,7 +80,7 @@ export default function JoinAsExpert() {
         path="/join-as-expert"
       />
 
-      <h1 className="text-3xl font-extrabold text-ink-900">Join Our Network of Experts</h1>
+      <h1 className="text-3xl font-semibold text-ink-900">Join Our Network of Experts</h1>
       <p className="mt-2 text-slate-500">
         Get discovered by clients across Rwanda. New profiles start unverified and are reviewed by our team.
       </p>

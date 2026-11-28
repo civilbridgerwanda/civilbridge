@@ -11,7 +11,7 @@ export default function Avatar({ gravatarUrl, avatarUrl, name, className = "h-12
 
   if (gravatarUrl && !gravatarFailed) {
     return (
-      <img
+      <img loading="lazy" decoding="async"
         src={gravatarUrl}
         alt={name}
         className={`${className} rounded-full object-cover`}
@@ -22,7 +22,7 @@ export default function Avatar({ gravatarUrl, avatarUrl, name, className = "h-12
 
   if (avatarUrl && !avatarFailed) {
     return (
-      <img
+      <img loading="lazy" decoding="async"
         src={avatarUrl}
         alt={name}
         className={`${className} rounded-full object-cover`}

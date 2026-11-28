@@ -35,7 +35,7 @@ export default function NewsletterSignup() {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-xs">
-      <label className="text-sm font-semibold text-white">Get platform updates</label>
+      <label className="text-[13px] font-medium text-white">Get platform updates</label>
       <div className="mt-2 flex gap-2">
         <div className="relative flex-1">
           <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -45,12 +45,12 @@ export default function NewsletterSignup() {
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
+            className="w-full rounded-sm border border-white/15 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-accent-500 focus:outline-none"
           />
         </div>
         <button
           disabled={status === "submitting"}
-          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-[background-color,opacity] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-brand-400 disabled:opacity-60"
+          className="rounded-sm bg-accent-500 px-4 py-2 text-[13px] font-bold text-ink-900 transition-[background-color,opacity] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-accent-400 disabled:opacity-60"
         >
           {status === "submitting" ? "…" : "Subscribe"}
         </button>

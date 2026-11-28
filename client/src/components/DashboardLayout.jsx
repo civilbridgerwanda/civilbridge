@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Menu, X, Search, LogOut } from "lucide-react";
-import logo from "../assets/logo.png";
+import { LogoMark } from "./Logo";
 import { useAuth } from "../lib/AuthContext";
 import { getRoleTheme } from "../lib/roleTheme";
 import NotificationBell from "./NotificationBell";
@@ -27,7 +27,7 @@ export default function DashboardLayout({ navItems, searchPlaceholder, onSearch,
   const sidebarContent = (
     <>
       <Link to="/" className="flex items-center gap-2 px-5 py-5 text-lg font-bold text-brand-600">
-        <img src={logo} alt="CivilBridge" className="h-7 w-7" />
+        <LogoMark tone="light" className="h-7 w-7" />
         CivilBridge
       </Link>
 

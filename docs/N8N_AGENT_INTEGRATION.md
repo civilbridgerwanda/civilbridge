@@ -171,6 +171,19 @@ callbacks return `{ "ignored": true }`.
 Responses: `200` ok · `400` malformed · `401` bad/missing signature · `404`
 unknown job · `503` integration switched off.
 
+### Storing generated files: `POST {callback_url minus "/callback"}/files`
+
+Deliverable links must be http(s) URLs, so a workflow that generates a file can store it on CivilBridge:
+
+```jsonc
+// same X-CivilBridge-Signature header as the callback, over the raw body
+{ "job_id": "…", "filename": "ground-floor.dxf", "content_base64": "…" }
+// -> { "success": true, "data": { "url": "https://api.example.com/uploads/drawing-<uuid>.dxf" } }
+```
+
+Allowed: `dxf svg pdf png jpg`, up to about 700 KB each (the API's JSON limit is 1 MB). SVGs containing
+scripts are refused, and a job that is already completed or failed (or unknown) cannot store files.
+
 ### The `result` object
 
 Everything is validated and clamped on our side; unknown fields are ignored.

@@ -35,6 +35,9 @@ const Settings = lazy(() => import("./pages/Settings"));
 const About = lazy(() => import("./pages/About"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Services = lazy(() => import("./pages/Services"));
+const NewsList = lazy(() => import("./pages/News").then((m) => ({ default: m.NewsList })));
+const NewsArticle = lazy(() => import("./pages/News").then((m) => ({ default: m.NewsArticle })));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Docs = lazy(() => import("./pages/Docs"));
@@ -106,6 +109,9 @@ export default function App() {
               </RequireAuth>
             }
           />
+          <Route path="/services" element={<Services />} />
+          <Route path="/news" element={<NewsList />} />
+          <Route path="/news/:slug" element={<NewsArticle />} />
           <Route path="/experts" element={<Experts />} />
           <Route path="/experts/:id" element={<ExpertDetail />} />
           <Route path="/plans" element={<Plans />} />

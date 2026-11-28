@@ -25,6 +25,7 @@ import { api } from "../lib/api";
 import { trackEvent } from "../lib/analytics";
 import { formatRelativeTime } from "../lib/formatRelativeTime";
 import Seo from "../components/Seo";
+import Skyline from "../components/Skyline";
 import ChatMessageContent from "../components/ChatMessageContent";
 import { useAuth } from "../lib/AuthContext";
 import AuthGate from "../components/AuthGate";
@@ -284,12 +285,12 @@ export default function AIStudio() {
             Anyone with this link can view a read-only copy of this conversation. They'll need their own
             account to reply or continue it.
           </p>
-          <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+          <div className="mt-4 flex items-center gap-2 rounded-sm border border-slate-200 bg-concrete-100 px-3 py-2">
             <input readOnly value={shareUrl} className="flex-1 truncate bg-transparent text-sm text-ink-900 focus:outline-none" />
             <button
               type="button"
               onClick={copyShareUrl}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600"
+              className="flex shrink-0 items-center gap-1.5 rounded-sm bg-ink-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink-700"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Copied" : "Copy"}
@@ -338,13 +339,13 @@ export default function AIStudio() {
             <button
               type="button"
               onClick={() => navigate("/settings")}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-900 text-sm font-bold text-white"
               aria-label="Profile"
             >
               {user.full_name?.[0]?.toUpperCase() || "?"}
             </button>
           ) : (
-            <Link to="/sign-in" className="text-sm font-semibold text-brand-500 hover:underline">
+            <Link to="/sign-in" className="text-sm font-semibold text-ink-900 hover:underline">
               Sign In
             </Link>
           )}
@@ -363,7 +364,7 @@ export default function AIStudio() {
           />
         )}
         <aside
-          className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col overflow-hidden border-r border-slate-200 bg-slate-50 transition-transform duration-200 ease-[cubic-bezier(.22,.61,.36,1)] sm:static sm:z-auto sm:transition-[width] ${
+          className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col overflow-hidden border-r border-slate-200 bg-concrete-100 transition-transform duration-200 ease-[cubic-bezier(.22,.61,.36,1)] sm:static sm:z-auto sm:transition-[width] ${
             sidebarOpen ? "translate-x-0 sm:w-72" : "-translate-x-full sm:w-0 sm:translate-x-0 sm:border-r-0"
           }`}
         >
@@ -371,7 +372,7 @@ export default function AIStudio() {
             <button
               type="button"
               onClick={startNewConversation}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 py-2.5 text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+              className="flex w-full items-center justify-center gap-2 rounded-sm bg-ink-900 py-2.5 text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0"
             >
               <Plus className="h-4 w-4" />
               New Chat
@@ -384,8 +385,8 @@ export default function AIStudio() {
                   key={c.id}
                   type="button"
                   onClick={() => selectConversation(c.id)}
-                  className={`block w-full rounded-lg px-3 py-2.5 text-left transition-colors ${
-                    conversation?.id === c.id ? "bg-brand-100 text-brand-700" : "text-ink-900 hover:bg-slate-100"
+                  className={`block w-full rounded-sm px-3 py-2.5 text-left transition-colors ${
+                    conversation?.id === c.id ? "bg-concrete-200 text-ink-800" : "text-ink-900 hover:bg-slate-100"
                   }`}
                 >
                   <p className="truncate text-sm font-semibold">{c.title}</p>
@@ -404,7 +405,8 @@ export default function AIStudio() {
 
         {/* Conversation canvas - this column is the only thing that
             scrolls; the input stays locked to the bottom. */}
-        <div className="flex min-w-0 flex-1 flex-col bg-slate-50">
+        <div className="relative isolate flex min-w-0 flex-1 flex-col bg-concrete-100">
+          <Skyline variant={5} className="-z-10 text-slate-300/50" />
           <div className="flex-1 overflow-y-auto px-4 py-6 pr-3 sm:px-8 sm:pr-6">
             <div className="mx-auto max-w-[880px]">
               {loading ? (
@@ -432,7 +434,7 @@ export default function AIStudio() {
                       const Icon = qa.icon;
                       const content = (
                         <>
-                          <Icon className="h-5 w-5 text-brand-500" />
+                          <Icon className="h-5 w-5 text-ink-900" />
                           <p className="mt-2 text-sm font-bold text-ink-900">{qa.title}</p>
                           <p className="text-xs text-slate-500">{qa.body}</p>
                         </>
@@ -441,7 +443,7 @@ export default function AIStudio() {
                         <Link
                           key={qa.title}
                           to={qa.to}
-                          className="rounded-xl border border-slate-200 bg-white p-4 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-brand-300 hover:bg-brand-50"
+                          className="rounded-sm border border-slate-200 bg-white p-4 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-slate-400 hover:bg-concrete-100"
                         >
                           {content}
                         </Link>
@@ -450,7 +452,7 @@ export default function AIStudio() {
                           key={qa.title}
                           type="button"
                           onClick={qa.onClick}
-                          className="rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-brand-300 hover:bg-brand-50"
+                          className="rounded-sm border border-slate-200 bg-white p-4 text-left transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-slate-400 hover:bg-concrete-100"
                         >
                           {content}
                         </button>
@@ -465,7 +467,7 @@ export default function AIStudio() {
                         key={prompt}
                         type="button"
                         onClick={() => sendMessage(prompt)}
-                        className="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-left text-sm text-slate-700 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-brand-300 hover:bg-brand-50"
+                        className="block w-full rounded-sm border border-slate-200 bg-white px-4 py-3 text-left text-sm text-slate-700 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-slate-400 hover:bg-concrete-100"
                       >
                         {prompt}
                       </button>
@@ -485,13 +487,13 @@ export default function AIStudio() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask a question, or describe what you'd like estimated or drawn..."
-                className="flex-1 rounded-full border border-slate-300 px-5 py-3 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                className="flex-1 rounded-full border border-slate-300 px-5 py-3 text-sm focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || sending}
                 aria-label="Send"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md active:translate-y-0 disabled:opacity-40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white transition-[background-color,opacity,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-ink-700 hover:shadow-md active:translate-y-0 disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -520,14 +522,14 @@ function ChatBubble({ role, content, job, deliverables }) {
     >
       <span
         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-          isUser ? "bg-ink-900 text-white" : "bg-brand-500 text-white"
+          isUser ? "bg-ink-900 text-white" : "bg-ink-900 text-white"
         }`}
       >
         {isUser ? <MessageSquare className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
       </span>
       <div
-        className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm ${
-          isUser ? "bg-brand-500 text-white" : "border border-slate-200 bg-white text-slate-700"
+        className={`max-w-[80%] rounded-sm px-4 py-3 text-sm ${
+          isUser ? "bg-ink-900 text-white" : "border border-slate-200 bg-white text-slate-700"
         }`}
       >
         {job && !isUser && (
@@ -538,14 +540,14 @@ function ChatBubble({ role, content, job, deliverables }) {
         <ChatMessageContent content={content} inverted={isUser} />
 
         {working && (
-          <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5">
+          <div className="mt-3 rounded-sm bg-concrete-100 px-3 py-2.5">
             <p className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-500" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-ink-900" />
               {job.stage || (job.status === "queued" ? "Waiting to start" : "Working on it")}
             </p>
             {job.progress != null && (
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                <div className="h-full rounded-full bg-brand-500 transition-[width] duration-500" style={{ width: `${job.progress}%` }} />
+                <div className="h-full rounded-full bg-ink-900 transition-[width] duration-500" style={{ width: `${job.progress}%` }} />
               </div>
             )}
           </div>
@@ -559,7 +561,7 @@ function ChatBubble({ role, content, job, deliverables }) {
                   href={d.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-brand-300 hover:bg-brand-50"
+                  className="flex items-center justify-between gap-3 rounded-sm border border-slate-200 bg-concrete-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-concrete-100"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <FileIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -586,10 +588,10 @@ function ChatBubble({ role, content, job, deliverables }) {
 function TypingBubble() {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white">
         <Sparkles className="h-3.5 w-3.5" />
       </span>
-      <div className="flex items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+      <div className="flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-4 py-3">
         {[0, 1, 2].map((i) => (
           <span
             key={i}

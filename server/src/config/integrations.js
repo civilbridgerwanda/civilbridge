@@ -46,6 +46,13 @@ export function getIntegrations(env = process.env) {
         apiKey: env.CHAT_LLM_API_KEY || "",
         model: (env.CHAT_LLM_MODEL || "claude-haiku-4-5-20251001").trim(),
         baseUrl: (env.CHAT_LLM_BASE_URL || "https://api.anthropic.com").replace(/\/+$/, ""),
+        // "anthropic" (default) or "openai" - the OpenAI-style API that Gemini,
+        // Groq, OpenRouter and Ollama all offer.
+        format: (env.CHAT_LLM_FORMAT || "anthropic").trim().toLowerCase(),
+        // How long to wait for the model, and (OpenAI-style/Gemini only) how
+        // hard it should "think": low keeps answers fast. Blank = provider default.
+        timeoutMs: Number(env.CHAT_LLM_TIMEOUT_MS) || 40000,
+        reasoningEffort: (env.CHAT_LLM_REASONING_EFFORT || "").trim().toLowerCase(),
       },
     },
   };

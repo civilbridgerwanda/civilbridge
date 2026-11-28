@@ -170,7 +170,7 @@ export default function EstimateDetail() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-12">
-      <Seo title={estimate.project_name} description="Your CivilBridge estimate results." path={`/estimates/${id}`} />
+      <Seo noindex title={estimate.project_name} description="Your CivilBridge estimate results." path={`/estimates/${id}`} />
 
       <Link to={backLink} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-500">
         <ArrowLeft className="h-4 w-4" /> Back
@@ -178,7 +178,7 @@ export default function EstimateDetail() {
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-extrabold text-ink-900">{estimate.project_name}</h1>
+          <h1 className="text-3xl font-semibold text-ink-900">{estimate.project_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-slate-500">
             {estimate.project_type && <span className="capitalize">{estimate.project_type} project</span>}
             {location && (
@@ -455,7 +455,7 @@ function StatCard({ icon: Icon, tone, label, children }) {
         <Icon className="h-5 w-5" />
       </span>
       <p className="mt-3 text-sm text-slate-500">{label}</p>
-      <p className="mt-1 truncate text-2xl font-extrabold text-ink-900">{children}</p>
+      <p className="mt-1 truncate text-2xl font-semibold text-ink-900">{children}</p>
     </div>
   );
 }

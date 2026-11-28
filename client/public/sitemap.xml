@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://civil-bridge.com/</loc><priority>1.0</priority></url>
-  <url><loc>https://civil-bridge.com/marketplace</loc><priority>0.8</priority></url>
-  <url><loc>https://civil-bridge.com/experts</loc><priority>0.8</priority></url>
-  <url><loc>https://civil-bridge.com/plans</loc><priority>0.6</priority></url>
-  <url><loc>https://civil-bridge.com/estimator</loc><priority>0.8</priority></url>
-  <url><loc>https://civil-bridge.com/ai-studio</loc><priority>0.6</priority></url>
+  <url><loc>https://civil-bridge.com/</loc><lastmod>2026-11-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://civil-bridge.com/services</loc><lastmod>2026-11-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://civil-bridge.com/marketplace</loc><lastmod>2026-11-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://civil-bridge.com/experts</loc><lastmod>2026-11-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://civil-bridge.com/plans</loc><lastmod>2026-11-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://civil-bridge.com/estimator</loc><lastmod>2026-11-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://civil-bridge.com/ai-studio</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://civil-bridge.com/pricing</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://civil-bridge.com/about</loc><lastmod>2026-11-27</lastmod><priority>0.5</priority></url>
+  <url><loc>https://civil-bridge.com/contact</loc><lastmod>2026-11-27</lastmod><priority>0.5</priority></url>
+  <url><loc>https://civil-bridge.com/news</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://civil-bridge.com/news/how-to-read-a-bill-of-quantities</loc><lastmod>2026-11-27</lastmod><priority>0.5</priority></url>
+  <url><loc>https://civil-bridge.com/news/what-to-check-before-buying-land</loc><lastmod>2026-11-27</lastmod><priority>0.5</priority></url>
+  <url><loc>https://civil-bridge.com/news/choosing-an-engineer-or-architect</loc><lastmod>2026-11-27</lastmod><priority>0.5</priority></url>
 </urlset>

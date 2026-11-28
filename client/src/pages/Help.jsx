@@ -29,7 +29,7 @@ export default function Help() {
         path="/help"
       />
 
-      <h1 className="text-4xl font-extrabold text-ink-900">Help Center</h1>
+      <h1 className="text-4xl font-semibold text-ink-900">Help Center</h1>
       <p className="mt-4 text-lg text-slate-600">
         A handful of the questions we hear most. If yours isn't here, reach us directly through
         the{" "}

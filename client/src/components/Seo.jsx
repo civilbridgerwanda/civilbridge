@@ -9,7 +9,7 @@ const DEFAULT_IMAGE = `${SITE_URL}/logo.png`;
  * canonical URL, and Open Graph / Twitter card tags. Search engines and
  * link-preview crawlers (WhatsApp, Facebook, X, LinkedIn) all read these.
  */
-export default function Seo({ title, description, path = "/", image = DEFAULT_IMAGE }) {
+export default function Seo({ title, description, path = "/", image = DEFAULT_IMAGE, noindex = false, type = "website", jsonLd }) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Build Smarter. Build Better. Build in Rwanda.`;
   const url = `${SITE_URL}${path}`;
 
@@ -17,9 +17,11 @@ export default function Seo({ title, description, path = "/", image = DEFAULT_IM
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
+      <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
       <link rel="canonical" href={url} />
 
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
+      <meta property="og:locale" content="en_RW" />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
@@ -30,6 +32,7 @@ export default function Seo({ title, description, path = "/", image = DEFAULT_IM
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
+      {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </Helmet>
   );
 }

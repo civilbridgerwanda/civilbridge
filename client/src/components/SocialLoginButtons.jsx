@@ -33,16 +33,19 @@ const providers = [
   },
 ];
 
+// Facebook and X sign-in are switched off for now. Add "facebook" / "x" here to turn them back on.
+const ENABLED = ["google"];
+
 export default function SocialLoginButtons({ mode = "signin" }) {
   const verb = mode === "signup" ? "Sign up with" : "Continue with";
 
   return (
     <div className="space-y-3">
-      {providers.map((p) => (
+      {providers.filter((p) => ENABLED.includes(p.id)).map((p) => (
         <a
           key={p.id}
           href={`${API_URL}/auth/${p.id}`}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-2.5 text-sm font-semibold text-ink-900 shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-brand-300 hover:bg-brand-50 hover:shadow-md"
+          className="flex w-full items-center justify-center gap-2 rounded-sm border border-slate-300 bg-white py-2.5 text-sm font-semibold text-ink-900 shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:border-ink-900 hover:bg-concrete-100 hover:shadow-md"
         >
           {p.icon}
           {verb} {p.label}

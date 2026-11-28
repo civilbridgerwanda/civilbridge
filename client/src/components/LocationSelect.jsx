@@ -2,11 +2,11 @@ import { useId } from "react";
 import { DISTRICTS_BY_PROVINCE, sectorsOf } from "../lib/locations";
 
 const FIELD =
-  "w-full min-w-0 truncate rounded-lg border border-slate-300 bg-white text-ink-900 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400";
+  "w-full min-w-0 truncate rounded-sm border border-slate-300 bg-white text-ink-900 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-concrete-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400";
 
 const SIZES = {
   form: "px-3 py-2.5 text-sm",
-  filter: "px-3 py-2 text-sm",
+  filter: "h-11 px-3 text-sm",
 };
 
 /**

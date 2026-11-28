@@ -195,7 +195,7 @@ function Overall({ summary }) {
   return (
     <div className="mt-4 grid gap-6 rounded-2xl border border-slate-200 p-5 sm:grid-cols-[auto_1fr] sm:items-center">
       <div className="text-center sm:pr-6">
-        <p className="text-5xl font-extrabold text-ink-900">{summary.average.toFixed(1)}</p>
+        <p className="text-5xl font-semibold text-ink-900">{summary.average.toFixed(1)}</p>
         <div className="mt-2 flex justify-center">
           <StarRating value={summary.average} size="h-4 w-4" />
         </div>

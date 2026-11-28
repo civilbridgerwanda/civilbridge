@@ -3,11 +3,6 @@
 -- automatically - see server/src/scripts/migrate.js.
 -- Manual alternative: mysql -u root -p < schema.sql
 
-CREATE DATABASE IF NOT EXISTS civilbridge
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-USE civilbridge;
-
 -- All primary keys are UUIDs (CHAR(36)), not auto-increment integers.
 -- Rows created through the app get their UUID from Sequelize
 -- (DataTypes.UUIDV4); rows seeded here via raw SQL generate one with

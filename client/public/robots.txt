@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /expert-dashboard
+Disallow: /my-properties
+Disallow: /admin
+Disallow: /messages
+Disallow: /estimates/
+Disallow: /sign-in
+Disallow: /get-started
 
 Sitemap: https://civil-bridge.com/sitemap.xml

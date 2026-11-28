@@ -7,9 +7,9 @@ export default function ScrollProgress() {
   const progress = useScrollProgress();
 
   return (
-    <div className="h-1 w-full bg-slate-100">
+    <div className="h-[2px] w-full bg-transparent">
       <div
-        className="h-full bg-brand-500 transition-[width] duration-150 ease-out"
+        className="h-full bg-ink-700 transition-[width] duration-150 ease-out"
         style={{ width: `${progress}%` }}
         role="progressbar"
         aria-valuenow={Math.round(progress)}

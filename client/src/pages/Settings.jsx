@@ -17,7 +17,7 @@ export default function Settings() {
     <div className="mx-auto max-w-2xl px-6 py-10">
       <Seo title="Settings" description="Your CivilBridge account settings." path="/settings" />
 
-      <h1 className="text-3xl font-extrabold text-ink-900">Settings</h1>
+      <h1 className="text-3xl font-semibold text-ink-900">Settings</h1>
       <p className="mt-1 text-slate-500">Your account details.</p>
 
       <div className="mt-8 rounded-2xl border border-slate-200 p-6">

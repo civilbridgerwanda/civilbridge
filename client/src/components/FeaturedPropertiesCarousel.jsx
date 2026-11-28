@@ -53,7 +53,7 @@ export default function FeaturedPropertiesCarousel() {
     return (
       <section className="py-20">
         <div className="mx-auto max-w-3xl px-6 text-center">
-          <h2 className="text-4xl font-extrabold text-ink-900">Featured Properties</h2>
+          <h2 className="text-4xl font-semibold text-ink-900">Featured Properties</h2>
           <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12">
             <MapPin className="mx-auto h-9 w-9 text-brand-400" />
             <p className="mt-4 text-lg font-bold text-ink-900">No properties listed yet</p>
@@ -90,7 +90,7 @@ export default function FeaturedPropertiesCarousel() {
           whileInView="show"
           viewport={{ once: true, amount: 0.4 }}
           variants={fadeUp}
-          className="text-4xl font-extrabold text-ink-900"
+          className="text-4xl font-semibold text-ink-900"
         >
           Featured Properties
         </motion.h2>

@@ -54,7 +54,7 @@ export default function PlanUnlockModal({ onClose, licensePrice, currency, planT
               <FileCheck className="h-4 w-4" />
             </span>
             <p className="font-bold text-ink-900">Plan only</p>
-            {base != null && <span className="ml-auto text-lg font-extrabold text-ink-900">{money(base)}</span>}
+            {base != null && <span className="ml-auto text-lg font-semibold text-ink-900">{money(base)}</span>}
           </div>
           <p className="mt-2 text-sm text-slate-600">The full drawing pack for this plan, no subscription needed.</p>
           {base != null ? (
@@ -81,7 +81,7 @@ export default function PlanUnlockModal({ onClose, licensePrice, currency, planT
               <Calculator className="h-4 w-4" />
             </span>
             <p className="font-bold text-ink-900">Plan + cost estimate</p>
-            {bundlePrice != null && <span className="ml-auto text-lg font-extrabold text-ink-900">{money(bundlePrice)}</span>}
+            {bundlePrice != null && <span className="ml-auto text-lg font-semibold text-ink-900">{money(bundlePrice)}</span>}
           </div>
           <p className="mt-2 text-sm text-slate-600">
             The drawing pack plus an expert-verified cost estimate for your project
