@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { Loader2, Plus, Building2, MapPin, Trash2, Eye, TrendingUp, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, Plus, Building2, MapPin, Trash2, Eye, TrendingUp, CheckCircle2, Clock } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/AuthContext";
 import { getRoleTheme } from "../../lib/roleTheme";
 import Seo from "../../components/Seo";
 import { formatLocation } from "../../lib/locations";
+import Panel from "../../components/dash/Panel";
+import StatCard from "../../components/dash/StatCard";
+import Calendar from "../../components/dash/Calendar";
+import { TrendBars, ShareBars, CHART } from "../../components/dash/charts";
 
 const theme = getRoleTheme("property_owner");
 
@@ -47,6 +51,45 @@ export default function PropertyOwnerDashboard() {
     }
   }
 
+  const viewsByListing = useMemo(
+    () =>
+      [...properties]
+        .sort((a, b) => (b.view_count || 0) - (a.view_count || 0))
+        .slice(0, 6)
+        .map((p) => ({ label: p.title, value: p.view_count || 0 })),
+    [properties]
+  );
+
+  const listingsPerMonth = useMemo(() => {
+    const months = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({ y: d.getFullYear(), m: d.getMonth(), label: d.toLocaleDateString(undefined, { month: "short" }), listings: 0 });
+    }
+    for (const p of properties) {
+      const d = new Date(p.created_at);
+      const row = months.find((r) => r.y === d.getFullYear() && r.m === d.getMonth());
+      if (row) row.listings += 1;
+    }
+    return months;
+  }, [properties]);
+
+  const calendarEvents = useMemo(
+    () =>
+      properties
+        .filter((p) => p.created_at)
+        .map((p) => ({
+          id: p.id,
+          date: p.created_at,
+          title: `Listed: ${p.title}`,
+          tone: p.is_approved ? "navy" : "amber",
+          note: p.is_approved ? undefined : "awaiting approval",
+          to: `/marketplace/${p.id}`,
+        })),
+    [properties]
+  );
+
   const stats = useMemo(
     () => ({
       total: properties.length,
@@ -62,37 +105,33 @@ export default function PropertyOwnerDashboard() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6">
       <Seo noindex title="My Properties" description="Manage the properties you've listed on CivilBridge." path="/my-properties" />
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-ink-900">My Properties</h1>
-          <p className="mt-1 text-slate-500">Every listing you own, in one place.</p>
+      <section className="overflow-hidden rounded-md bg-ink-900">
+        <div className="flex flex-wrap items-end justify-between gap-6 p-6 sm:p-8">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">My properties</h2>
+            <p className="mt-2 max-w-xl text-slate-300">
+              {stats.pendingApproval > 0
+                ? `${stats.pendingApproval} listing${stats.pendingApproval === 1 ? " is" : "s are"} waiting for CivilBridge approval before ${stats.pendingApproval === 1 ? "it appears" : "they appear"} in the Marketplace.`
+                : "Every listing you own, how often it is viewed, and what is coming up."}
+            </p>
+          </div>
+          <Link
+            to="/list-property"
+            className="inline-flex h-11 items-center gap-2 rounded-sm bg-accent-500 px-5 text-sm font-bold text-ink-900 transition-colors duration-200 hover:bg-accent-400"
+          >
+            <Plus className="h-4 w-4" /> Add property
+          </Link>
         </div>
-        <Link
-          to="/list-property"
-          className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 ${theme.button}`}
-        >
-          <Plus className="h-4 w-4" /> Add Property
-        </Link>
-      </div>
+        <div className="h-1 bg-accent-500" />
+      </section>
 
       {location.state?.justListed && (
-        <p className="mt-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Your listing has been submitted and will appear in the marketplace once our team approves it.
         </p>
-      )}
-
-      {stats.pendingApproval > 0 && (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-          <p className="text-sm text-amber-800">
-            {stats.pendingApproval} listing{stats.pendingApproval === 1 ? "" : "s"} awaiting CivilBridge team approval
-            before {stats.pendingApproval === 1 ? "it" : "they"} appear{stats.pendingApproval === 1 ? "s" : ""} in the
-            Marketplace.
-          </p>
-        </div>
       )}
 
       {loading && (
@@ -100,33 +139,33 @@ export default function PropertyOwnerDashboard() {
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       )}
-      {error && <p className="mt-8 text-red-600">{error}</p>}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
-        <div className="mt-8 space-y-8">
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              { icon: Building2, label: "Total Listings", value: stats.total },
-              { icon: CheckCircle2, label: "Available", value: stats.available },
-              { icon: TrendingUp, label: "Total Views", value: stats.totalViews },
-            ].map((c) => {
-              const Icon = c.icon;
-              return (
-                <div key={c.label} className="rounded-2xl border border-slate-200 p-5">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${theme.iconChip}`}>
-                    <Icon className="h-4.5 w-4.5" />
-                  </span>
-                  <p className="mt-3 text-2xl font-extrabold text-ink-900">{c.value}</p>
-                  <p className="mt-1 text-sm text-slate-500">{c.label}</p>
-                </div>
-              );
-            })}
-          </div>
+        <div className="space-y-6">
+          <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
+            <StatCard icon={Building2} label="Total listings" value={stats.total} tone="navy" />
+            <StatCard icon={CheckCircle2} label="Available" value={stats.available} tone="green" />
+            <StatCard icon={Clock} label="Awaiting approval" value={stats.pendingApproval} tone="amber" />
+            <StatCard icon={TrendingUp} label="Total views" value={stats.totalViews} tone="blue" />
+          </section>
+
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="min-w-0 space-y-6 lg:col-span-2">
+              <Panel title="New listings" subtitle="Last 6 months">
+                <TrendBars data={listingsPerMonth} series={[{ key: "listings", label: "Listings", color: CHART.navy }]} height={220} />
+              </Panel>
+              <Panel title="Views by listing" subtitle="Your most viewed properties">
+                {viewsByListing.length ? <ShareBars data={viewsByListing} /> : <p className="text-sm text-slate-400">No views yet.</p>}
+              </Panel>
+            </div>
+            <Calendar events={calendarEvents} emptyText="Your listing dates will appear here." />
+          </section>
 
           {properties.length ? (
             <div className="grid gap-5 sm:grid-cols-2">
               {properties.map((p) => (
-                <div key={p.id} className="overflow-hidden rounded-2xl border border-slate-200 transition-shadow duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-md">
+                <div key={p.id} className="overflow-hidden rounded-md border border-slate-200 transition-shadow duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-md">
                   <div className="relative" style={{ aspectRatio: "16 / 9" }}>
                     {p.image_url ? (
                       <img loading="lazy" decoding="async" src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
@@ -175,7 +214,7 @@ export default function PropertyOwnerDashboard() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <div className="rounded-md border border-dashed border-slate-300 p-10 text-center">
               <Building2 className="mx-auto h-8 w-8 text-slate-300" />
               <p className="mt-3 text-slate-500">You haven't listed any properties yet.</p>
               <Link

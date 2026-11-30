@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   Clock,
   Pencil,
+  Star,
   CheckCircle2,
   ListChecks,
   TrendingUp,
@@ -14,18 +15,6 @@ import {
   X,
   AlertCircle,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/AuthContext";
 import { getRoleTheme } from "../../lib/roleTheme";
@@ -34,14 +23,18 @@ import ContactSupportButton from "../../components/ContactSupportButton";
 import { PlanBadge, UpgradeSuggestion } from "../../components/PlanBadge";
 import EstimateResultsModal from "../../components/EstimateResultsModal";
 import RatingBadge from "../../components/RatingBadge";
+import Panel from "../../components/dash/Panel";
+import StatCard from "../../components/dash/StatCard";
+import Calendar from "../../components/dash/Calendar";
+import { TrendBars, Donut, CHART } from "../../components/dash/charts";
 
 const theme = getRoleTheme("expert");
 
 const STATUS_COLORS = {
-  draft: "#94a3b8", // slate-400 - received, no analysis yet
-  ai_generated: "#8ea5c9", // brand-300-ish
-  under_review: "#eba82c", // gold-500
-  verified: "#0d9488", // teal-600 - this expert's own accent, not a shared status color
+  draft: CHART.light, // received, no analysis yet
+  ai_generated: CHART.mid,
+  under_review: CHART.amber,
+  verified: CHART.navy,
 };
 
 const STATUS_LABELS = {
@@ -191,24 +184,67 @@ export default function ExpertDashboard() {
   const newInquiryCount = assignedInquiries.filter((i) => i.status === "new").length;
   const actionNeededCount = stats.pendingCount + newInquiryCount;
 
+  const calendarEvents = useMemo(() => {
+    const out = [];
+    for (const e of queue) {
+      out.push({
+        id: `q-${e.id}`,
+        date: e.status === "verified" ? e.updated_at || e.created_at : e.created_at,
+        title: `${e.status === "verified" ? "Verified" : "Assigned"}: ${e.project_name}`,
+        tone: e.status === "verified" ? "green" : "navy",
+        to: `/estimates/${e.id}`,
+      });
+    }
+    for (const i of assignedInquiries) {
+      if (i.preferred_date) {
+        out.push({ id: `i-${i.id}`, date: i.preferred_date, title: `Meeting: ${i.full_name}`, note: i.Plan?.title, tone: "amber" });
+      }
+    }
+    return out;
+  }, [queue, assignedInquiries]);
+
   // Users without any account-level "expert" role shouldn't land here.
   if (user && user.role !== "expert" && user.role !== "admin") {
     return <Navigate to="/join-as-expert" replace />;
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6">
       <Seo noindex title="Expert Dashboard" description="Manage your CivilBridge expert profile and reviews." path="/expert-dashboard" />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-extrabold text-ink-900">Expert Dashboard</h1>
-        <PlanBadge plan={user?.plan} />
-      </div>
-      <p className="mt-1 text-slate-500">Your profile, stats, and the work our team has assigned to you.</p>
-
-      <div className="mt-4">
-        <UpgradeSuggestion plan={user?.plan} className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-opacity duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:opacity-90" />
-      </div>
+      <section className="overflow-hidden rounded-md bg-ink-900">
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Welcome back, {user?.full_name?.split(" ")[0]}
+            </h2>
+            <PlanBadge plan={user?.plan} />
+          </div>
+          <p className="mt-2 max-w-2xl text-slate-300">
+            {actionNeededCount > 0
+              ? `${actionNeededCount} item${actionNeededCount === 1 ? "" : "s"} waiting on you: ${stats.pendingCount} estimate${stats.pendingCount === 1 ? "" : "s"} in your queue${newInquiryCount > 0 ? ` and ${newInquiryCount} new plan inquir${newInquiryCount === 1 ? "y" : "ies"}` : ""}.`
+              : "Your queue is clear. We'll notify you when the team sends you new work."}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to="/settings?tab=professional"
+              className="inline-flex h-11 items-center gap-2 rounded-sm bg-accent-500 px-5 text-sm font-bold text-ink-900 transition-colors duration-200 hover:bg-accent-400"
+            >
+              <Pencil className="h-4 w-4" /> Edit profile
+            </Link>
+            {profile && (
+              <Link
+                to={`/experts/${expertId || profile.id}`}
+                className="inline-flex h-11 items-center gap-2 rounded-sm border border-white/30 px-5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10"
+              >
+                View public profile
+              </Link>
+            )}
+            <ContactSupportButton className="inline-flex h-11 items-center gap-2 rounded-sm border border-white/30 px-5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10" />
+          </div>
+        </div>
+        <div className="h-1 bg-accent-500" />
+      </section>
 
       {loading && (
         <div className="flex items-center justify-center py-24 text-slate-400">
@@ -218,20 +254,41 @@ export default function ExpertDashboard() {
       {error && <p className="mt-8 text-red-600">{error}</p>}
 
       {!loading && !error && (
-        <div className="mt-8 space-y-10">
-          {actionNeededCount > 0 && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-              <p className="text-sm text-amber-800">
-                {actionNeededCount} item{actionNeededCount === 1 ? "" : "s"} waiting on you -{" "}
-                {stats.pendingCount} estimate{stats.pendingCount === 1 ? "" : "s"} in your queue
-                {newInquiryCount > 0 && ` and ${newInquiryCount} new plan inquir${newInquiryCount === 1 ? "y" : "ies"}`}.
-              </p>
+        <div className="space-y-6">
+          <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
+            <StatCard icon={ListChecks} label="In queue" value={stats.pendingCount} hint="Waiting for your review" tone="amber" />
+            <StatCard icon={CheckCircle2} label="Verified this month" value={stats.verifiedThisMonth} tone="green" />
+            <StatCard icon={TrendingUp} label="Total verified" value={stats.totalVerified} tone="navy" />
+            <StatCard
+              icon={Star}
+              label="Rating"
+              value={profile?.rating ? Number(profile.rating).toFixed(1) : "-"}
+              hint={profile?.review_count ? `${profile.review_count} review${profile.review_count === 1 ? "" : "s"}` : "No reviews yet"}
+              tone="blue"
+            />
+          </section>
+
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-2">
+              <Panel title="Verified reviews" subtitle="Last 6 months" className="sm:col-span-2">
+                <TrendBars data={monthlyTrend} series={[{ key: "reviews", label: "Verified", color: CHART.navy }]} />
+              </Panel>
+              <Panel title="Queue breakdown" className="sm:col-span-2">
+                {statusBreakdown.length ? (
+                  <Donut
+                    data={statusBreakdown.map((d) => ({ label: d.label, value: d.count, color: STATUS_COLORS[d.status] }))}
+                    centerLabel="Estimates"
+                  />
+                ) : (
+                  <p className="text-sm text-slate-400">Nothing to show yet.</p>
+                )}
+              </Panel>
             </div>
-          )}
+            <Calendar events={calendarEvents} emptyText="Estimates and plan visits you are assigned will appear here." />
+          </section>
 
           {profile ? (
-            <div className="rounded-2xl border border-slate-200 p-6">
+            <div className="rounded-md border border-slate-200 p-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {profile.avatar_url ? (
@@ -250,7 +307,7 @@ export default function ExpertDashboard() {
                   </div>
                 </div>
                 <Link
-                  to="/join-as-expert"
+                  to="/settings?tab=professional"
                   className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-ink-900 hover:bg-slate-100"
                 >
                   <Pencil className="h-3.5 w-3.5" /> Edit Profile
@@ -352,7 +409,7 @@ export default function ExpertDashboard() {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <div className="rounded-md border border-dashed border-slate-300 p-8 text-center">
               <p className="text-slate-500">You haven't created an expert profile yet.</p>
               <Link
                 to="/join-as-expert"
@@ -362,75 +419,6 @@ export default function ExpertDashboard() {
               </Link>
             </div>
           )}
-
-          {/* Stats */}
-          <section>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {statCards.map((c) => {
-                const Icon = c.icon;
-                return (
-                  <div key={c.label} className="rounded-2xl border border-slate-200 p-5">
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${theme.iconChip}`}>
-                      <Icon className="h-4.5 w-4.5" />
-                    </span>
-                    <p className="mt-3 text-2xl font-extrabold text-ink-900">{c.value}</p>
-                    <p className="mt-1 text-sm text-slate-500">{c.label}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Charts */}
-          <section className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <div className="rounded-2xl border border-slate-200 p-6">
-              <p className="font-bold text-ink-900">Verified Reviews - Last 6 Months</p>
-              <div className="mt-4 h-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={monthlyTrend}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={24} />
-                    <Tooltip cursor={{ fill: "#f8fafc" }} />
-                    <Bar dataKey="reviews" fill="#0d9488" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 p-6">
-              <p className="font-bold text-ink-900">Queue Breakdown</p>
-              {statusBreakdown.length ? (
-                <>
-                  <div className="mt-4 h-44">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={statusBreakdown} dataKey="count" nameKey="label" innerRadius={40} outerRadius={65} paddingAngle={2}>
-                          {statusBreakdown.map((entry) => (
-                            <Cell key={entry.status} fill={STATUS_COLORS[entry.status]} />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="mt-2 space-y-1.5">
-                    {statusBreakdown.map((entry) => (
-                      <div key={entry.status} className="flex items-center justify-between text-sm">
-                        <span className="flex items-center gap-2 text-slate-600">
-                          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[entry.status] }} />
-                          {entry.label}
-                        </span>
-                        <span className="font-semibold text-ink-900">{entry.count}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p className="mt-4 text-sm text-slate-400">Nothing to show yet.</p>
-              )}
-            </div>
-          </section>
 
           {/* Assigned Plan Inquiries */}
           <section>
@@ -442,7 +430,7 @@ export default function ExpertDashboard() {
             </p>
 
             {assignedInquiries.length ? (
-              <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200">
+              <div className="mt-4 overflow-hidden rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500">
                     <tr>
@@ -484,7 +472,7 @@ export default function ExpertDashboard() {
             </p>
 
             {queue.length ? (
-              <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200">
+              <div className="mt-4 overflow-hidden rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500">
                     <tr>

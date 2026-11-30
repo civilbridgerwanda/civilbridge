@@ -10,6 +10,12 @@ export const User = sequelize.define(
     password_hash: { type: DataTypes.STRING(255), allowNull: false },
     role: { type: DataTypes.ENUM("client", "expert", "property_owner", "admin"), defaultValue: "client" },
     phone: { type: DataTypes.STRING(30) },
+    // Profile details the person edits themselves in Settings.
+    avatar_url: { type: DataTypes.STRING(500), allowNull: true },
+    bio: { type: DataTypes.STRING(600), allowNull: true },
+    company: { type: DataTypes.STRING(120), allowNull: true },
+    district: { type: DataTypes.STRING(100), allowNull: true },
+    sector: { type: DataTypes.STRING(100), allowNull: true },
     email_verified: { type: DataTypes.BOOLEAN, defaultValue: false },
     is_suspended: { type: DataTypes.BOOLEAN, defaultValue: false },
     last_seen_at: { type: DataTypes.DATE, allowNull: true, defaultValue: null },

@@ -158,9 +158,14 @@ export function AuthProvider({ children }) {
     return fetchedUser;
   }
 
+  // Merge fresh details (e.g. after saving the profile) into the signed-in user.
+  function updateUser(patch) {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  }
+
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout, verifyEmail, resetPassword, applyToken }}
+      value={{ user, token, loading, login, register, logout, verifyEmail, resetPassword, applyToken, updateUser }}
     >
       {children}
     </AuthContext.Provider>

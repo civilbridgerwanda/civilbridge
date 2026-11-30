@@ -1,11 +1,12 @@
 import bcrypt from "bcryptjs";
-import { User } from "../models/index.js";
+import { User, Expert } from "../models/index.js";
 import { signToken } from "../middleware/auth.js";
 import { sendMail } from "../config/mailer.js";
 import { welcomeEmail, otpEmail, passwordResetEmail } from "../config/emailTemplates.js";
 import { createOtp, canResend, verifyOtp } from "../lib/otp.js";
 import { getAllowance } from "../lib/allowance.js";
 import { subscribeEmail } from "../lib/newsletterService.js";
+import { LocationError, resolveLocation } from "../lib/locations.js";
 
 // Accounts created via a provider that doesn't supply a real email (X,
 // currently) get a placeholder like x-12345@users.civilbridge.local so the
@@ -22,6 +23,13 @@ function publicUser(user) {
     full_name: user.full_name,
     email: user.email,
     role: user.role,
+    phone: user.phone || "",
+    avatar_url: user.avatar_url || "",
+    bio: user.bio || "",
+    company: user.company || "",
+    district: user.district || "",
+    sector: user.sector || "",
+    created_at: user.created_at,
     plan: user.plan,
     requested_plan: user.requested_plan,
     email_verified: user.email_verified,
@@ -106,6 +114,83 @@ export async function me(req, res) {
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Failed to fetch account" });
+  }
+}
+
+// PATCH /api/auth/profile  { full_name, phone, bio, company, district, sector, avatar_url }
+// The person's own details. Email and role are never changed here.
+export async function updateProfile(req, res) {
+  try {
+    const user = await User.findByPk(req.user.sub);
+    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
+    const body = req.body || {};
+    const text = (v, max) => (v == null ? "" : String(v).trim().slice(0, max));
+
+    if (body.full_name !== undefined) {
+      const name = text(body.full_name, 150);
+      if (name.length < 2) {
+        return res.status(400).json({ success: false, message: "Enter your full name" });
+      }
+      user.full_name = name;
+    }
+    if (body.phone !== undefined) {
+      const phone = text(body.phone, 30);
+      if (phone && !/^[+\d][\d\s().-]{6,}$/.test(phone)) {
+        return res.status(400).json({ success: false, message: "Enter a valid phone number" });
+      }
+      user.phone = phone || null;
+    }
+    if (body.bio !== undefined) user.bio = text(body.bio, 600) || null;
+    if (body.company !== undefined) user.company = text(body.company, 120) || null;
+    if (body.avatar_url !== undefined) {
+      const url = text(body.avatar_url, 500);
+      if (url && !/^https?:\/\//i.test(url)) {
+        return res.status(400).json({ success: false, message: "Photo link is not valid" });
+      }
+      user.avatar_url = url || null;
+      // An expert's public profile shows the same photo.
+      if (url) await Expert.update({ avatar_url: url }, { where: { user_id: user.id } });
+    }
+    if (body.district !== undefined || body.sector !== undefined) {
+      const loc = resolveLocation(body.district || "", body.sector || "");
+      user.district = loc.district || null;
+      user.sector = loc.sector || null;
+    }
+
+    await user.save();
+    res.json({ success: true, data: { ...publicUser(user), allowance: await getAllowance(user) } });
+  } catch (err) {
+    if (err instanceof LocationError) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    console.error(err);
+    res.status(500).json({ success: false, message: "Failed to save your profile" });
+  }
+}
+
+// POST /api/auth/change-password  { current_password, new_password }
+export async function changePassword(req, res) {
+  try {
+    const { current_password, new_password } = req.body || {};
+    if (!current_password || !new_password) {
+      return res.status(400).json({ success: false, message: "Enter your current and new password" });
+    }
+    if (String(new_password).length < 8) {
+      return res.status(400).json({ success: false, message: "New password must be at least 8 characters" });
+    }
+    const user = await User.findByPk(req.user.sub);
+    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
+    const ok = await bcrypt.compare(String(current_password), user.password_hash);
+    if (!ok) return res.status(400).json({ success: false, message: "Current password is incorrect" });
+
+    user.password_hash = await bcrypt.hash(String(new_password), 10);
+    await user.save();
+    res.json({ success: true, data: { changed: true } });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Failed to change password" });
   }
 }
 

@@ -68,6 +68,12 @@ const columnBackfills = [
   "ALTER TABLE ai_messages ADD COLUMN job_id CHAR(36) NULL",
   // Why each reviewer was allowed to review (verified-client pipeline).
   "ALTER TABLE users ADD COLUMN last_seen_at TIMESTAMP NULL DEFAULT NULL",
+  // Profile details edited in Settings.
+  "ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500) NULL",
+  "ALTER TABLE users ADD COLUMN bio VARCHAR(600) NULL",
+  "ALTER TABLE users ADD COLUMN company VARCHAR(120) NULL",
+  "ALTER TABLE users ADD COLUMN district VARCHAR(100) NULL",
+  "ALTER TABLE users ADD COLUMN sector VARCHAR(100) NULL",
   "ALTER TABLE users ADD COLUMN estimate_credits INT NOT NULL DEFAULT 0",
   "ALTER TABLE users ADD COLUMN drawing_credits INT NOT NULL DEFAULT 0",
   "ALTER TABLE estimates ADD COLUMN funding VARCHAR(12) NULL",

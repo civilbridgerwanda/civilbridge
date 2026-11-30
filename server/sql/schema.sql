@@ -16,6 +16,11 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('client', 'expert', 'property_owner', 'admin') NOT NULL DEFAULT 'client',
   phone VARCHAR(30),
+  avatar_url VARCHAR(500) NULL,
+  bio VARCHAR(600) NULL,
+  company VARCHAR(120) NULL,
+  district VARCHAR(100) NULL,
+  sector VARCHAR(100) NULL,
   email_verified BOOLEAN DEFAULT FALSE,
   is_suspended BOOLEAN DEFAULT FALSE,
   -- Estimates / drawing sets the person has bought (pay-as-you-go) and not

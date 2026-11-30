@@ -169,6 +169,18 @@ export const api = {
   register: (payload) => request("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
   login: (payload) => request("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
   me: (token) => request("/auth/me", { headers: { Authorization: `Bearer ${token}` } }),
+  updateProfile: (payload, token) =>
+    request("/auth/profile", {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
+  changePassword: (payload, token) =>
+    request("/auth/change-password", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
   verifyEmail: (email, code) =>
     request("/auth/verify-email", { method: "POST", body: JSON.stringify({ email, code }) }),
   resendOtp: (email) => request("/auth/resend-otp", { method: "POST", body: JSON.stringify({ email }) }),
