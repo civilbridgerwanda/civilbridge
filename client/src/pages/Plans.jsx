@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, MapPin, SlidersHorizontal, ArrowRight } from "lucide-react";
+import { Search, MapPin, SlidersHorizontal, ArrowRight, BedDouble, Bath } from "lucide-react";
 import { api } from "../lib/api";
 import Seo from "../components/Seo";
 import PageHero from "../components/PageHero";
@@ -323,7 +323,7 @@ export default function Plans() {
           <SkeletonGrid
             Card={PropertyCardSkeleton}
             count={5}
-            className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-5"
+            className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           />
         )}
 
@@ -332,27 +332,25 @@ export default function Plans() {
             initial="hidden"
             animate="show"
             variants={stagger}
-            className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-5"
+            className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
             {visiblePlans.map((p) => (
-              <motion.div
-                key={p.id}
-                variants={fadeUp}
-                whileHover={{ y: -4, transition: { duration: 0.3, ease: [0.22, 0.61, 0.36, 1] } }}
-                className="overflow-hidden rounded-sm border border-slate-200 bg-white transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg"
-              >
-                <Link to={`/plans/${p.id}`} className="block">
-                  <div className="relative" style={{ aspectRatio: "4 / 3" }}>
+              <motion.div key={p.id} variants={fadeUp} className="min-w-0">
+                <Link
+                  to={`/plans/${p.id}`}
+                  className="group flex h-full flex-col overflow-hidden rounded-md border border-concrete-200 bg-white shadow-card-rest transition-shadow duration-200 hover:shadow-overlay"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-concrete-100">
                     {p.image_url ? (
                       <img
                         src={p.image_url}
                         alt={p.title}
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-concrete-100 text-slate-400">
+                      <div className="flex h-full w-full items-center justify-center text-slate-300">
                         <MapPin className="h-8 w-8" />
                       </div>
                     )}
@@ -365,18 +363,36 @@ export default function Plans() {
                     )}
                   </div>
 
-                  <div className="p-4">
-                    <h3 className="text-base font-bold leading-snug text-ink-900">{p.title}</h3>
-
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug text-ink-900">{p.title}</h3>
+                    {formatLocation(p) ? (
+                      <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-500">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{formatLocation(p)}</span>
+                      </p>
+                    ) : (
+                      <span className="mt-1.5 block h-5" />
+                    )}
                     <div className="mt-2">
                       <RatingBadge variant="compact" rating={p.rating} reviewCount={p.review_count} emptyLabel="New" />
                     </div>
-
-                    {formatLocation(p) && <p className="mt-2 text-sm text-slate-500">{formatLocation(p)}</p>}
-
-                    <p className="mt-2 text-lg font-bold text-ink-900">
-                      {p.currency} {Number(p.price).toLocaleString()}
-                    </p>
+                    <div className="mt-auto flex items-end justify-between gap-3 border-t border-concrete-100 pt-4">
+                      <p className="text-lg font-semibold text-ink-900">
+                        {p.currency} {Number(p.price).toLocaleString()}
+                      </p>
+                      <p className="flex shrink-0 items-center gap-3 text-xs text-slate-500">
+                        {p.bedrooms ? (
+                          <span className="flex items-center gap-1">
+                            <BedDouble className="h-3.5 w-3.5" /> {p.bedrooms}
+                          </span>
+                        ) : null}
+                        {p.bathrooms ? (
+                          <span className="flex items-center gap-1">
+                            <Bath className="h-3.5 w-3.5" /> {p.bathrooms}
+                          </span>
+                        ) : null}
+                      </p>
+                    </div>
                   </div>
                 </Link>
               </motion.div>

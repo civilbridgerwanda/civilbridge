@@ -348,7 +348,7 @@ export default function Marketplace() {
           <SkeletonGrid
             Card={PropertyCardSkeleton}
             count={6}
-            className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           />
         )}
 
@@ -357,29 +357,27 @@ export default function Marketplace() {
             initial="hidden"
             animate="show"
             variants={stagger}
-            className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
             {visibleProperties.map((p) => (
-              <motion.div
-                key={p.id}
-                variants={fadeUp}
-                whileHover={{ y: -4, transition: { duration: 0.3, ease: [0.22, 0.61, 0.36, 1] } }}
-                className={`overflow-hidden rounded-sm border bg-white shadow-sm transition-shadow duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-lg ${
-                  justAdded === p.id ? "border-accent-500 ring-2 ring-accent-300" : "border-slate-200"
-                }`}
-              >
-                <Link to={`/marketplace/${p.id}`} className="block">
-                  <div className="relative" style={{ aspectRatio: "4 / 3" }}>
+              <motion.div key={p.id} variants={fadeUp} className="min-w-0">
+                <Link
+                  to={`/marketplace/${p.id}`}
+                  className={`group flex h-full flex-col overflow-hidden rounded-md border bg-white shadow-card-rest transition-shadow duration-200 hover:shadow-overlay ${
+                    justAdded === p.id ? "border-accent-500 ring-2 ring-accent-300" : "border-concrete-200"
+                  }`}
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-concrete-100">
                     {p.image_url ? (
                       <img
                         src={p.image_url}
                         alt={p.title}
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-concrete-100 text-slate-400">
+                      <div className="flex h-full w-full items-center justify-center text-slate-300">
                         <MapPin className="h-10 w-10" />
                       </div>
                     )}
@@ -388,16 +386,18 @@ export default function Marketplace() {
                     </span>
                   </div>
 
-                  <div className="p-5">
-                    <h3 className="text-lg font-bold text-ink-900">{p.title}</h3>
-                    {formatLocation(p) && (
-                      <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
-                        <MapPin className="h-4 w-4" />
-                        {formatLocation(p)}
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="line-clamp-2 min-h-[3rem] text-lg font-semibold leading-snug text-ink-900">{p.title}</h3>
+                    {formatLocation(p) ? (
+                      <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-500">
+                        <MapPin className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{formatLocation(p)}</span>
                       </p>
+                    ) : (
+                      <span className="mt-1.5 block h-5" />
                     )}
-                    {metaLine(p) && <p className="mt-2 text-sm text-slate-500">{metaLine(p)}</p>}
-                    <p className="mt-3 text-xl font-bold text-ink-900">
+                    <p className="mt-1 min-h-[1.25rem] text-sm text-slate-500">{metaLine(p)}</p>
+                    <p className="mt-auto border-t border-concrete-100 pt-4 text-xl font-semibold text-ink-900">
                       {p.currency} {Number(p.price).toLocaleString()}
                     </p>
                   </div>

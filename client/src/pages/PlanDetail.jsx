@@ -13,6 +13,9 @@ import {
   Download,
   ShieldCheck,
   BadgeCheck,
+  ChevronRight,
+  Share2,
+  Layers,
 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/AuthContext";
@@ -20,7 +23,6 @@ import Seo from "../components/Seo";
 import PlanInquiryModal from "../components/PlanInquiryModal";
 import PlanUnlockModal from "../components/PlanUnlockModal";
 import ImageGallery from "../components/ImageGallery";
-import SpecTable from "../components/SpecTable";
 import RatingBadge from "../components/RatingBadge";
 import ReviewSection from "../components/ReviewSection";
 import OptionSelector from "../components/OptionSelector";
@@ -142,6 +144,24 @@ export default function PlanDetail() {
   // someone whose payment for this exact plan has been confirmed. Nothing
   // on this page decides that itself, so it can't disagree with the API.
   const entitled = Boolean(plan.entitled);
+  const facts = [
+    plan.bedrooms ? { icon: BedDouble, label: "Bedrooms", value: plan.bedrooms } : null,
+    plan.bathrooms ? { icon: Bath, label: "Bathrooms", value: plan.bathrooms } : null,
+    plan.size_sqm ? { icon: Ruler, label: "Size", value: `${Number(plan.size_sqm).toLocaleString()} sqm` } : null,
+    { icon: Layers, label: "Type", value: plan.plan_type, capitalize: true },
+  ].filter(Boolean);
+  const CARD = "rounded-md border border-concrete-200 bg-white p-6 shadow-card-rest";
+
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: plan.title, url });
+      else await navigator.clipboard.writeText(url);
+    } catch {
+      /* cancelled */
+    }
+  }
+
   const lockedFrom = !entitled && images.length > FREE_IMAGE_PREVIEW_COUNT ? FREE_IMAGE_PREVIEW_COUNT : null;
 
   return (
@@ -152,178 +172,192 @@ export default function PlanDetail() {
         path={`/plans/${plan.id}`}
       />
 
-      {/* Immersive full-width hero - flush against the navbar, no dead
-          space above it. The back-control floats transparently over the
-          photo (top-left); extra photos beyond the free preview count
-          render locked in the right-edge thumbnail rail and open the
-          unlock modal instead of switching the canvas. */}
-      <div className="relative w-full px-4 sm:px-6">
-        <Link
-          to="/plans"
-          className="absolute left-4 top-4 z-30 inline-flex items-center gap-2 rounded-full bg-black/30 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-black/45 sm:left-6"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Plans
-        </Link>
-        <ImageGallery
-          images={images}
-          videoUrl={plan.video_url}
-          alt={plan.title}
-          layout="hero"
-          lockedFrom={lockedFrom}
-          onLockedClick={() => setShowUnlock(true)}
-          badge={
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-900 via-ink-900/70 to-transparent px-6 pb-6 pt-24 pr-28 sm:px-10 sm:pb-8 sm:pr-32">
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">
-                  ID: {referenceCode}
-                </span>
-                <span className="rounded-full bg-gold-400 px-2.5 py-1 text-xs font-bold text-ink-900 capitalize">
-                  {plan.plan_type} Plan
-                </span>
-                {plan.is_prime_location && (
-                  <span className="rounded-full bg-amber-400/20 px-2.5 py-1 text-xs font-semibold text-amber-300">
-                    Prime Location
-                  </span>
-                )}
-                {getPlanBadge(plan) && (
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize text-white ${badgeStyle(getPlanBadge(plan))}`}>
-                    {getPlanBadge(plan)}
-                  </span>
-                )}
-              </div>
-              <h1 className="mt-3 max-w-2xl text-2xl font-semibold text-white sm:text-4xl">{plan.title}</h1>
-              <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-white/80">
-                {formatLocation(plan) && (
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4" /> {formatLocation(plan)}
-                  </span>
-                )}
-                <RatingBadge tone="light" rating={plan.rating} reviewCount={plan.review_count} emptyLabel="No reviews yet" />
-                <span className="flex items-center gap-1 text-white/60">
-                  <Eye className="h-3.5 w-3.5" /> {plan.view_count} views
-                </span>
-              </div>
-            </div>
-          }
-        />
-      </div>
+      <div className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-6 sm:px-6">
+        <div className="flex items-center justify-between gap-4">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-slate-500">
+            <Link to="/plans" className="inline-flex items-center gap-1.5 font-medium text-ink-900 hover:text-accent-600">
+              <ArrowLeft className="h-4 w-4" /> Plans
+            </Link>
+            <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
+            <span className="truncate">{plan.title}</span>
+          </nav>
+          <button
+            type="button"
+            onClick={share}
+            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-concrete-300 bg-white px-3 py-1.5 text-sm font-medium text-ink-900 hover:bg-concrete-50"
+          >
+            <Share2 className="h-4 w-4" /> Share
+          </button>
+        </div>
 
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-          <div>
-            <div className="flex flex-wrap gap-6 border-y border-slate-200 py-5 text-sm text-slate-600">
-              {plan.bedrooms ? (
-                <span className="flex items-center gap-2">
-                  <BedDouble className="h-4 w-4 text-brand-500" /> {plan.bedrooms} Beds
-                </span>
-              ) : null}
-              {plan.bathrooms ? (
-                <span className="flex items-center gap-2">
-                  <Bath className="h-4 w-4 text-brand-500" /> {plan.bathrooms} Baths
-                </span>
-              ) : null}
-              {plan.size_sqm ? (
-                <span className="flex items-center gap-2">
-                  <Ruler className="h-4 w-4 text-brand-500" /> {Number(plan.size_sqm).toLocaleString()} sqm
-                </span>
-              ) : null}
-            </div>
+        <div className="mt-4">
+          <ImageGallery
+            images={images}
+            videoUrl={plan.video_url}
+            alt={plan.title}
+            layout="hero"
+            heroClassName="h-[300px] sm:h-[420px] lg:h-[520px]"
+            lockedFrom={lockedFrom}
+            onLockedClick={() => setShowUnlock(true)}
+            badge={
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/90 via-ink-950/50 to-transparent px-5 pb-5 pt-24 pr-28 sm:px-8 sm:pb-7 sm:pr-32">
+                <div className="flex flex-wrap gap-2">
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">ID: {referenceCode}</span>
+                  <span className="rounded-full bg-gold-400 px-2.5 py-1 text-xs font-bold capitalize text-ink-900">{plan.plan_type} plan</span>
+                  {plan.is_prime_location && (
+                    <span className="rounded-full bg-amber-400/20 px-2.5 py-1 text-xs font-semibold text-amber-300">Prime location</span>
+                  )}
+                  {getPlanBadge(plan) && (
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize text-white ${badgeStyle(getPlanBadge(plan))}`}>
+                      {getPlanBadge(plan)}
+                    </span>
+                  )}
+                </div>
+                <h1 className="mt-3 max-w-3xl text-2xl font-semibold text-white sm:text-3xl">{plan.title}</h1>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/85">
+                  {formatLocation(plan) && (
+                    <span className="flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4" /> {formatLocation(plan)}
+                    </span>
+                  )}
+                  <RatingBadge tone="light" rating={plan.rating} reviewCount={plan.review_count} emptyLabel="No reviews yet" />
+                  <span className="flex items-center gap-1 text-white/70">
+                    <Eye className="h-3.5 w-3.5" /> {plan.view_count} views
+                  </span>
+                </div>
+              </div>
+            }
+          />
+        </div>
 
-            <div className="mt-6 flex gap-6 overflow-x-auto border-b border-slate-200">
-              {TABS.map((t) => (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setTab(t.key)}
-                  className={`-mb-px shrink-0 border-b-2 pb-3 text-sm font-semibold transition-colors ${
-                    tab === t.key ? "border-brand-500 text-brand-600" : "border-transparent text-slate-500 hover:text-ink-900"
-                  }`}
-                >
-                  {t.label}
-                </button>
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start xl:gap-10">
+          <div className="min-w-0 space-y-6">
+            <div className={`grid grid-cols-2 gap-4 ${{ 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" }[facts.length] || "sm:grid-cols-4"}`}>
+              {facts.map(({ icon: Icon, label, value, capitalize }) => (
+                <div key={label} className="flex items-center gap-3 rounded-md border border-concrete-200 bg-white p-4 shadow-card-rest">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-concrete-100 text-ink-900">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs text-slate-500">{label}</p>
+                    <p className={`truncate text-base font-semibold text-ink-900 ${capitalize ? "capitalize" : ""}`}>{value}</p>
+                  </div>
+                </div>
               ))}
             </div>
 
-            <div className="mt-5">
-              {tab === "overview" && (
-                <div className="space-y-5">
-                  {plan.description && <p className="whitespace-pre-line text-slate-600">{plan.description}</p>}
-                  <SpecTable
-                    rows={[
-                      { label: "Plan Type", value: plan.plan_type },
-                      { label: "Bedrooms", value: plan.bedrooms },
-                      { label: "Bathrooms", value: plan.bathrooms },
-                      { label: "Size", value: plan.size_sqm ? `${Number(plan.size_sqm).toLocaleString()} sqm` : null },
-                      { label: "Location", value: formatLocation(plan) },
-                      { label: "Prime Location", value: plan.is_prime_location ? "Yes" : null },
-                    ]}
-                  />
-                  {plan.document_url && (
-                    <div>
-                      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-ink-900">
-                        <FileText className="h-4 w-4 text-brand-500" /> Drawing Document Preview
-                      </p>
-                      <iframe
-                        src={plan.document_url}
-                        title="Plan document preview"
-                        className="h-[420px] w-full rounded-xl border border-slate-200"
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
+            <section data-no-reveal className={`${CARD} !p-0`}>
+              <div className="flex gap-6 overflow-x-auto border-b border-concrete-200 px-6">
+                {TABS.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setTab(t.key)}
+                    className={`-mb-px shrink-0 border-b-2 py-4 text-sm font-semibold transition-colors ${
+                      tab === t.key ? "border-accent-500 text-ink-900" : "border-transparent text-slate-500 hover:text-ink-900"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
 
-              {tab === "reviews" && (
-                <ReviewSection kind="plan" id={plan.id} onChanged={() => api.getPlan(id, token).then(setPlan).catch(() => {})} />
-              )}
-            </div>
+              <div className="p-6">
+                {tab === "overview" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h2 className="text-lg font-semibold text-ink-900">About this plan</h2>
+                      <p className="mt-3 max-w-prose whitespace-pre-line leading-relaxed text-slate-600">
+                        {plan.description || "No additional description provided."}
+                      </p>
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-semibold text-ink-900">Details</h2>
+                      <dl className="mt-3 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+                        {[
+                          { label: "Plan type", value: plan.plan_type },
+                          { label: "Bedrooms", value: plan.bedrooms },
+                          { label: "Bathrooms", value: plan.bathrooms },
+                          { label: "Size", value: plan.size_sqm ? `${Number(plan.size_sqm).toLocaleString()} sqm` : null },
+                          { label: "Location", value: formatLocation(plan) },
+                          { label: "Prime location", value: plan.is_prime_location ? "Yes" : null },
+                          { label: "Reference", value: referenceCode },
+                        ]
+                          .filter((r) => r.value !== null && r.value !== undefined && r.value !== "")
+                          .map((r) => (
+                            <div key={r.label} className="flex items-baseline justify-between gap-4 border-b border-concrete-100 py-3">
+                              <dt className="text-sm text-slate-500">{r.label}</dt>
+                              <dd className="text-sm font-medium capitalize text-ink-900">{r.value}</dd>
+                            </div>
+                          ))}
+                      </dl>
+                    </div>
+                    {plan.document_url && (
+                      <div>
+                        <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-900">
+                          <FileText className="h-5 w-5 text-slate-400" /> Drawing document preview
+                        </h2>
+                        <iframe
+                          src={plan.document_url}
+                          title="Plan document preview"
+                          className="mt-3 h-[420px] w-full rounded-md border border-concrete-200"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {tab === "reviews" && (
+                  <div className="[&>div]:!mt-0">
+                    <ReviewSection kind="plan" id={plan.id} onChanged={() => api.getPlan(id, token).then(setPlan).catch(() => {})} />
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
 
-          {/* Sidebar - simplified for Plans: no tour button, just price,
-              the download/unlock CTA, and Talk to an Expert. */}
-          <div className="space-y-5 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-400">Starting Construction Estimate</p>
-              <p className="text-2xl font-semibold text-brand-500">
+          <aside className="order-first min-w-0 space-y-5 lg:order-none lg:sticky lg:top-28">
+            <div className={CARD}>
+              <p className="text-sm text-slate-500">Starting construction estimate</p>
+              <p className="mt-1 text-3xl font-semibold text-ink-900">
                 {plan.currency} {Number(plan.price).toLocaleString()}
               </p>
               {plan.license_price && (
-                <>
-                  <p className="mt-3 text-xs font-semibold uppercase text-slate-400">Blueprint License</p>
-                  <p className="text-lg font-bold text-ink-900">
+                <div className="mt-4 flex items-center justify-between rounded-md bg-concrete-50 px-3 py-2.5 text-sm">
+                  <span className="text-slate-500">Blueprint license</span>
+                  <span className="font-semibold text-ink-900">
                     {plan.currency} {Number(plan.license_price).toLocaleString()}
-                  </p>
-                </>
+                  </span>
+                </div>
               )}
 
-              <div className="mt-5 border-t border-slate-100 pt-5">
+              <div className="mt-5 border-t border-concrete-100 pt-5">
                 <OptionSelector
-                  label="Lot Orientation / Foundation Style"
+                  label="Lot orientation / foundation style"
                   options={LOT_ORIENTATION_OPTIONS}
                   value={lotOrientation}
                   onChange={setLotOrientation}
                 />
-                <p className="mt-1.5 text-xs text-slate-400">
-                  Tell us your land's orientation - it's included when you contact us below.
+                <p className="mt-1.5 text-xs text-slate-500">
+                  Tell us your land's orientation. It's included when you contact us below.
                 </p>
               </div>
 
               {entitled ? (
                 <>
-                  <div className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 py-2.5 text-center text-sm font-semibold text-emerald-700">
-                    <ShieldCheck className="h-4 w-4" /> {isAdmin ? "Full Access (Admin)" : "Unlocked - this plan is yours"}
+                  <div className="mt-5 flex w-full items-center justify-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 py-3 text-center text-sm font-semibold text-emerald-700">
+                    <ShieldCheck className="h-4 w-4" /> {isAdmin ? "Full access (admin)" : "Unlocked - this plan is yours"}
                   </div>
                   {plan.zip_url ? (
                     <a
                       href={plan.zip_url}
                       download
-                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-ink-900 py-2.5 text-center text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-black hover:shadow-md active:translate-y-0"
+                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-accent-500 py-3 text-center text-sm font-semibold text-ink-950 hover:bg-accent-400"
                     >
-                      <Download className="h-4 w-4" /> Download Everything
+                      <Download className="h-4 w-4" /> Download everything
                     </a>
                   ) : (
-                    <p className="mt-3 text-center text-xs text-slate-400">
+                    <p className="mt-3 text-center text-xs text-slate-500">
                       {isAdmin
                         ? "No deliverable ZIP uploaded for this plan yet."
                         : "Your files are being prepared - our team will send them to you shortly."}
@@ -331,7 +365,7 @@ export default function PlanDetail() {
                   )}
                 </>
               ) : plan.pending_payment ? (
-                <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-center">
+                <div className="mt-5 rounded-md border border-amber-200 bg-amber-50 p-3 text-center">
                   <p className="flex items-center justify-center gap-2 text-sm font-semibold text-amber-800">
                     <Clock className="h-4 w-4" /> Payment awaiting confirmation
                   </p>
@@ -343,52 +377,55 @@ export default function PlanDetail() {
                 <button
                   type="button"
                   onClick={() => setShowUnlock(true)}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-ink-900 py-2.5 text-center text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-0.5 hover:bg-black hover:shadow-md active:translate-y-0"
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-accent-500 py-3 text-center text-sm font-semibold text-ink-950 hover:bg-accent-400"
                 >
-                  <Download className="h-4 w-4" /> Download Everything
+                  <Download className="h-4 w-4" /> Download everything
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={() => setInquiryMode("expert")}
-                className="mt-2 block w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 text-center text-sm font-semibold text-ink-900 transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:bg-slate-100"
+                className="mt-3 block w-full rounded-md bg-ink-900 py-3 text-center text-sm font-semibold text-white hover:bg-ink-800"
               >
-                Talk to an Expert
+                Talk to an expert
               </button>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 p-5">
-              <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
-                  <ShieldCheck className="h-4.5 w-4.5" />
-                </span>
-                <div>
-                  <p className="flex items-center gap-1 text-sm font-bold text-ink-900">
-                    CivilBridge Certified Plans <BadgeCheck className="h-3.5 w-3.5 text-brand-500" />
-                  </p>
-                  <p className="text-xs text-slate-500">Reviewed by our in-house engineering team</p>
-                </div>
+            <div className={`${CARD} flex items-start gap-3 p-5`}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-900">
+                  CivilBridge certified plan <BadgeCheck className="h-4 w-4 text-emerald-600" />
+                </p>
+                <p className="mt-0.5 text-sm text-slate-500">Reviewed by our in-house engineering team.</p>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
 
         {similar.length > 0 && (
-          <div className="mt-14">
-            <h2 className="text-xl font-bold text-ink-900">You Might Also Like</h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-3">
+          <section data-no-reveal className="mt-16">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-xl font-semibold text-ink-900">You might also like</h2>
+              <Link to="/plans" className="text-sm font-medium text-ink-900 hover:text-accent-600">
+                View all plans
+              </Link>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {similar.map((p) => (
                 <Link
                   key={p.id}
                   to={`/plans/${p.id}`}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(.22,.61,.36,1)] hover:-translate-y-1 hover:shadow-lg"
+                  className="flex h-full flex-col overflow-hidden rounded-md border border-concrete-200 bg-white shadow-card-rest transition-shadow duration-200 hover:shadow-overlay"
                 >
-                  <div className="relative" style={{ aspectRatio: "4 / 3" }}>
+                  <div className="relative aspect-[4/3] bg-concrete-100">
                     {p.image_url ? (
                       <img src={p.image_url} alt={p.title} loading="lazy" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-brand-50 text-brand-300">
+                      <div className="flex h-full w-full items-center justify-center text-slate-300">
                         <MapPin className="h-8 w-8" />
                       </div>
                     )}
@@ -398,21 +435,35 @@ export default function PlanDetail() {
                       </span>
                     )}
                   </div>
-                  <div className="p-4">
-                    <h3 className="font-bold text-ink-900">{p.title}</h3>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="font-semibold text-ink-900">{p.title}</h3>
                     {formatLocation(p) && (
-                      <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
                         <MapPin className="h-3.5 w-3.5" /> {formatLocation(p)}
                       </p>
                     )}
-                    <p className="mt-2 font-bold text-brand-500">
-                      {p.currency} {Number(p.price).toLocaleString()}
-                    </p>
+                    <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+                      <p className="text-lg font-semibold text-ink-900">
+                        {p.currency} {Number(p.price).toLocaleString()}
+                      </p>
+                      <p className="flex items-center gap-3 text-xs text-slate-500">
+                        {p.bedrooms ? (
+                          <span className="flex items-center gap-1">
+                            <BedDouble className="h-3.5 w-3.5" /> {p.bedrooms}
+                          </span>
+                        ) : null}
+                        {p.bathrooms ? (
+                          <span className="flex items-center gap-1">
+                            <Bath className="h-3.5 w-3.5" /> {p.bathrooms}
+                          </span>
+                        ) : null}
+                      </p>
+                    </div>
                   </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
 

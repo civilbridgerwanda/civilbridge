@@ -9,7 +9,9 @@ async function readJson(res) {
     return JSON.parse(text);
   } catch {
     const err = new Error(
-      res.status >= 500 || res.status === 404
+      res.status === 404
+        ? "That page of the service wasn't found (HTTP 404). Please refresh, and tell us if it keeps happening."
+        : res.status >= 500
         ? `The server isn't responding right now (HTTP ${res.status}). Please try again in a moment.`
         : "The server sent an unexpected response. Please try again."
     );
@@ -36,6 +38,10 @@ async function request(path, options = {}) {
   }
   return json.data;
 }
+
+// Review routes live under each parent's own collection path; "property"
+// pluralises to "properties", so a plain `${kind}s` would call /propertys.
+const REVIEW_BASE = { expert: "experts", plan: "plans", property: "properties" };
 
 function toQueryString(params) {
   const clean = Object.fromEntries(
@@ -79,15 +85,15 @@ export const api = {
   // The reply carries the reviews, the aggregate, and whether *this viewer*
   // may add one (and why not) - the server is the source of truth for that.
   getReviews: (kind, id, token) =>
-    request(`/${kind}s/${id}/reviews`, token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+    request(`/${REVIEW_BASE[kind]}/${id}/reviews`, token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
   submitReview: (kind, id, payload, token) =>
-    request(`/${kind}s/${id}/reviews`, {
+    request(`/${REVIEW_BASE[kind]}/${id}/reviews`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),
     }),
   removeMyReview: (kind, id, token) =>
-    request(`/${kind}s/${id}/reviews/mine`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }),
+    request(`/${REVIEW_BASE[kind]}/${id}/reviews/mine`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }),
   adminRemoveReview: (kind, reviewId, token) =>
     request(`/admin/reviews/${kind}/${reviewId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }),
 

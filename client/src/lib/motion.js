@@ -2,8 +2,8 @@
 // Usage: <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp}>
 
 export const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
 };
 
 export const fadeIn = {
@@ -16,6 +16,6 @@ export const fadeIn = {
 export const stagger = {
   hidden: {},
   show: {
-    transition: { staggerChildren: 0.12 },
+    transition: { staggerChildren: 0.05 },
   },
 };

@@ -4,14 +4,14 @@ import { useLocation } from "react-router-dom";
 // Site-wide scroll motion with a mix of effects. Each <section> in <main> that
 // starts below the fold animates in the first time it is scrolled to. The
 // effect rotates from section to section:
-//   plain sections:  rise, slide in from the left, slide in from the right,
-//                    zoom in, drop down
-//   sections with a grid or list: the section fades while its cards come in
-//                    one after another (rising, zooming, or from alternating sides)
+//   plain sections:  a short fade-and-rise
+//   sections with a grid or list: the cards fade and rise one after another
+// (kept subtle on purpose: no sideways slides, which made neighbouring cards
+// look misaligned while they moved)
 // Everything is added by script and cleaned up afterwards, so with JS off or
 // "reduce motion" on nothing is ever hidden. Opt out with data-no-reveal.
-const SECTION_FX = ["up", "left", "zoom", "right", "down"];
-const CHILD_FX = ["rise", "zoom", "sides"];
+const SECTION_FX = ["up"];
+const CHILD_FX = ["rise"];
 
 export default function ScrollReveal() {
   const { pathname } = useLocation();
