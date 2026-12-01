@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { TrendingUp, TrendingDown } from "lucide-react";
+import { Sparkline, CHART } from "./charts";
 
 const TONES = {
   navy: "bg-ink-900 text-white",
@@ -9,7 +10,9 @@ const TONES = {
 };
 
 // One headline number. `delta` (optional) is a signed count versus last month.
-export default function StatCard({ icon: Icon, label, value, hint, delta, tone = "navy", to }) {
+const SPARK = { navy: CHART.navy, amber: CHART.amber, blue: CHART.mid, green: "#059669" };
+
+export default function StatCard({ icon: Icon, label, value, hint, delta, deltaSuffix = "", tone = "navy", to, spark }) {
   const body = (
     <>
       <div className="flex items-start justify-between">
@@ -23,13 +26,18 @@ export default function StatCard({ icon: Icon, label, value, hint, delta, tone =
             }`}
           >
             {delta > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-            {delta > 0 ? `+${delta}` : delta}
+            {delta > 0 ? `+${delta}` : delta}{deltaSuffix}
           </span>
         )}
       </div>
       <p className="mt-4 text-3xl font-extrabold tracking-tight text-ink-900">{value}</p>
       <p className="mt-1 text-sm font-medium text-slate-600">{label}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
+      {spark && spark.length > 1 && (
+        <div className="mt-3 -mx-1">
+          <Sparkline values={spark} color={SPARK[tone]} />
+        </div>
+      )}
     </>
   );
   const cls =

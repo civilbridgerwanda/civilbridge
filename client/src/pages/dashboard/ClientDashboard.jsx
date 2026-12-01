@@ -12,6 +12,10 @@ import {
   Gauge,
   ArrowRight,
   UserCog,
+  Building2,
+  Contact,
+  FileText,
+  MessageSquare,
 } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/AuthContext";
@@ -22,6 +26,11 @@ import ContactSupportButton from "../../components/ContactSupportButton";
 import { PlanBadge } from "../../components/PlanBadge";
 import Panel from "../../components/dash/Panel";
 import StatCard from "../../components/dash/StatCard";
+import ExportMenu from "../../components/dash/ExportMenu";
+import NextSteps from "../../components/dash/NextSteps";
+import QuickActions from "../../components/dash/QuickActions";
+import TableToolbar from "../../components/dash/TableToolbar";
+import DashSkeleton from "../../components/dash/DashSkeleton";
 import Calendar from "../../components/dash/Calendar";
 import ProfileCompletion, { profileScore } from "../../components/dash/ProfileCompletion";
 import { TrendBars, Donut, ShareBars, CHART, lastNMonths, monthKey } from "../../components/dash/charts";
@@ -65,6 +74,8 @@ export default function ClientDashboard() {
   const [estimates, setEstimates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
     if (!token) return;
@@ -106,6 +117,7 @@ export default function ClientDashboard() {
       verified: estimates.filter((e) => e.status === "verified").length,
       pending: estimates.filter((e) => e.status !== "verified").length,
       delta: thisMonth - lastMonth,
+      value: estimates.reduce((n, e) => n + (e.status === "verified" ? Number(e.estimated_cost) || 0 : 0), 0),
     };
   }, [estimates]);
 
@@ -176,6 +188,23 @@ export default function ClientDashboard() {
     return out;
   }, [estimates, user?.allowance]);
 
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return estimates.filter(
+      (e) =>
+        (statusFilter === "all" ||
+          (statusFilter === "verified" ? e.status === "verified" : e.status !== "verified")) &&
+        (!q || `${e.project_name} ${e.project_type}`.toLowerCase().includes(q))
+    );
+  }, [estimates, query, statusFilter]);
+
+  const steps = [
+    { key: "email", label: "Verify your email", hint: "So we can tell you when an estimate is verified.", done: !!user?.email_verified || user?.has_verifiable_email === false, to: "/verify-email" },
+    { key: "profile", label: "Complete your profile", hint: "Add a photo, phone number and location.", done: profileScore(user) >= 80, to: "/settings" },
+    { key: "estimate", label: "Create your first estimate", hint: "Takes about five minutes.", done: stats.total > 0, to: "/estimator" },
+    { key: "verified", label: "Get an estimate verified", hint: "An expert checks every number.", done: stats.verified > 0, to: stats.total > 0 ? "/dashboard" : "/estimator" },
+  ];
+
   const allowance = user?.allowance;
   const firstName = user?.full_name?.split(" ")[0];
   const incomplete = profileScore(user) < 100;
@@ -233,11 +262,7 @@ export default function ClientDashboard() {
         <div className="h-1 bg-accent-500" />
       </section>
 
-      {loading && (
-        <div className="flex items-center justify-center py-24 text-slate-400">
-          <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-      )}
+      {loading && <DashSkeleton />}
       {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
@@ -245,7 +270,7 @@ export default function ClientDashboard() {
           {/* KPIs */}
           <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
             <StatCard icon={ListChecks} label="Total estimates" value={stats.total} delta={stats.delta} hint="Change vs last month" tone="navy" />
-            <StatCard icon={CheckCircle2} label="Verified" value={stats.verified} hint="Checked by an expert" tone="green" />
+            <StatCard icon={CheckCircle2} label="Verified" value={stats.verified} hint={stats.value > 0 ? `RWF ${stats.value.toLocaleString()} estimated` : "Checked by an expert"} tone="green" />
             <StatCard icon={Clock} label="In review" value={stats.pending} hint="With our team" tone="amber" />
             <StatCard
               icon={Gauge}
@@ -277,11 +302,40 @@ export default function ClientDashboard() {
                 subtitle="Our team assigns an expert to every estimate. You'll be notified once it's done."
                 bodyClassName=""
                 action={
-                  <Link to="/estimator" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-700 hover:underline">
-                    New <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    <ExportMenu
+                      name="my-estimates"
+                      title="My estimates"
+                      rows={estimates}
+                      columns={[
+                        { header: "Project", value: (e) => e.project_name },
+                        { header: "Type", value: (e) => (e.project_type || "").replace(/_/g, " ") },
+                        { header: "Status", value: (e) => statusLabels[e.status] || e.status },
+                        { header: "Submitted", value: (e) => new Date(e.created_at).toLocaleDateString() },
+                      ]}
+                    />
+                    <Link to="/estimator" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-700 hover:underline">
+                      New <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 }
               >
+                {estimates.length > 0 && (
+                  <div className="border-b border-slate-100 p-4">
+                    <TableToolbar
+                      search={query}
+                      onSearch={setQuery}
+                      placeholder="Search estimates"
+                      active={statusFilter}
+                      onChip={setStatusFilter}
+                      chips={[
+                        { value: "all", label: "All", count: estimates.length },
+                        { value: "open", label: "In progress", count: stats.pending },
+                        { value: "verified", label: "Verified", count: stats.verified },
+                      ]}
+                    />
+                  </div>
+                )}
                 {estimates.length ? (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[560px] text-left text-sm">
@@ -295,7 +349,7 @@ export default function ClientDashboard() {
                         </tr>
                       </thead>
                       <tbody>
-                        {estimates.map((e) => (
+                        {shown.map((e) => (
                           <tr key={e.id} className="border-t border-slate-100 hover:bg-concrete-50">
                             <td className="px-5 py-3.5 font-semibold text-ink-900">
                               <Link to={`/estimates/${e.id}`} className="hover:underline">
@@ -320,6 +374,13 @@ export default function ClientDashboard() {
                             <td className="px-5 py-3.5 text-slate-400">{new Date(e.created_at).toLocaleDateString()}</td>
                           </tr>
                         ))}
+                        {shown.length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="px-5 py-8 text-center text-slate-400">
+                              No estimates match your search.
+                            </td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -358,6 +419,17 @@ export default function ClientDashboard() {
             </div>
 
             <div className="min-w-0 space-y-6">
+              <NextSteps steps={steps} />
+              <QuickActions
+                actions={[
+                  { to: "/estimator", icon: Calculator, label: "New estimate" },
+                  { to: "/marketplace", icon: Building2, label: "Marketplace" },
+                  { to: "/experts", icon: Contact, label: "Find an expert" },
+                  { to: "/plans", icon: FileText, label: "Building plans" },
+                  { to: "/messages", icon: MessageSquare, label: "Messages" },
+                  { to: "/settings", icon: UserCog, label: "My profile" },
+                ]}
+              />
               <Calendar events={calendarEvents} emptyText="Your estimate dates will appear here." />
 
               <Panel title="Estimate status">

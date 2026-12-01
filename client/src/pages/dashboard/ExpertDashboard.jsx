@@ -6,6 +6,10 @@ import {
   Clock,
   Pencil,
   Star,
+  Users,
+  Calculator,
+  MessageSquare,
+  UserCog,
   CheckCircle2,
   ListChecks,
   TrendingUp,
@@ -25,6 +29,11 @@ import EstimateResultsModal from "../../components/EstimateResultsModal";
 import RatingBadge from "../../components/RatingBadge";
 import Panel from "../../components/dash/Panel";
 import StatCard from "../../components/dash/StatCard";
+import ExportMenu from "../../components/dash/ExportMenu";
+import NextSteps from "../../components/dash/NextSteps";
+import QuickActions from "../../components/dash/QuickActions";
+import TableToolbar from "../../components/dash/TableToolbar";
+import DashSkeleton from "../../components/dash/DashSkeleton";
 import Calendar from "../../components/dash/Calendar";
 import { TrendBars, Donut, CHART } from "../../components/dash/charts";
 
@@ -68,6 +77,8 @@ export default function ExpertDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
+  const [query, setQuery] = useState("");
+  const [queueFilter, setQueueFilter] = useState("all");
   const [resultsFor, setResultsFor] = useState(null); // estimate id whose results are being entered
 
   const [showPortfolioForm, setShowPortfolioForm] = useState(false);
@@ -184,6 +195,31 @@ export default function ExpertDashboard() {
   const newInquiryCount = assignedInquiries.filter((i) => i.status === "new").length;
   const actionNeededCount = stats.pendingCount + newInquiryCount;
 
+  // Average days from an estimate arriving to this expert verifying it.
+  const turnaround = useMemo(() => {
+    const done = queue.filter((e) => e.status === "verified" && e.reviewed_by === expertId && e.updated_at && e.created_at);
+    if (!done.length) return null;
+    const days = done.reduce((n, e) => n + (new Date(e.updated_at) - new Date(e.created_at)) / 86400000, 0) / done.length;
+    return Math.max(0, Math.round(days * 10) / 10);
+  }, [queue, expertId]);
+
+  const shownQueue = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return queue.filter(
+      (e) =>
+        (queueFilter === "all" || (queueFilter === "verified" ? e.status === "verified" : e.status !== "verified")) &&
+        (!q || `${e.project_name} ${e.User?.full_name || ""}`.toLowerCase().includes(q))
+    );
+  }, [queue, query, queueFilter]);
+
+  const steps = [
+    { key: "profile", label: "Create your expert profile", done: !!profile, to: "/join-as-expert" },
+    { key: "bio", label: "Write your professional bio", hint: "Clients read this first.", done: !!profile?.bio, to: "/settings?tab=professional" },
+    { key: "photo", label: "Add a profile photo", done: !!(profile?.avatar_url || user?.avatar_url), to: "/settings" },
+    { key: "work", label: "Add your recent work", hint: "Photos of projects you have delivered.", done: (profile?.portfolio?.length || 0) > 0, to: "/expert-dashboard" },
+    { key: "verified", label: "Get verified by CivilBridge", hint: "Verified experts are listed first.", done: !!profile?.is_verified, to: "/settings?tab=professional" },
+  ];
+
   const calendarEvents = useMemo(() => {
     const out = [];
     for (const e of queue) {
@@ -246,11 +282,7 @@ export default function ExpertDashboard() {
         <div className="h-1 bg-accent-500" />
       </section>
 
-      {loading && (
-        <div className="flex items-center justify-center py-24 text-slate-400">
-          <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-      )}
+      {loading && <DashSkeleton />}
       {error && <p className="mt-8 text-red-600">{error}</p>}
 
       {!loading && !error && (
@@ -258,7 +290,7 @@ export default function ExpertDashboard() {
           <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
             <StatCard icon={ListChecks} label="In queue" value={stats.pendingCount} hint="Waiting for your review" tone="amber" />
             <StatCard icon={CheckCircle2} label="Verified this month" value={stats.verifiedThisMonth} tone="green" />
-            <StatCard icon={TrendingUp} label="Total verified" value={stats.totalVerified} tone="navy" />
+            <StatCard icon={TrendingUp} label="Total verified" value={stats.totalVerified} hint={turnaround !== null ? `Average ${turnaround} day${turnaround === 1 ? "" : "s"} to verify` : "Your turnaround appears here"} tone="navy" />
             <StatCard
               icon={Star}
               label="Rating"
@@ -284,7 +316,18 @@ export default function ExpertDashboard() {
                 )}
               </Panel>
             </div>
-            <Calendar events={calendarEvents} emptyText="Estimates and plan visits you are assigned will appear here." />
+            <div className="min-w-0 space-y-6">
+              <NextSteps title="Grow your profile" steps={steps} />
+              <QuickActions
+                actions={[
+                  { to: "/settings?tab=professional", icon: UserCog, label: "Edit profile" },
+                  { to: "/experts", icon: Users, label: "Directory" },
+                  { to: "/estimator", icon: Calculator, label: "Estimator" },
+                  { to: "/messages", icon: MessageSquare, label: "Messages" },
+                ]}
+              />
+              <Calendar events={calendarEvents} emptyText="Estimates and plan visits you are assigned will appear here." />
+            </div>
           </section>
 
           {profile ? (
@@ -464,13 +507,44 @@ export default function ExpertDashboard() {
           </section>
 
           <section>
-            <h2 className="flex items-center gap-2 text-lg font-bold text-ink-900">
-              <Clock className={`h-5 w-5 ${theme.text}`} /> Review Queue
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Work our team has assigned to you, plus estimates you've already verified.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-bold text-ink-900">
+                  <Clock className={`h-5 w-5 ${theme.text}`} /> Review Queue
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Work our team has assigned to you, plus estimates you've already verified.
+                </p>
+              </div>
+              <ExportMenu
+                name="review-queue"
+                title="Review queue"
+                rows={queue}
+                columns={[
+                  { header: "Project", value: (e) => e.project_name },
+                  { header: "Client", value: (e) => e.User?.full_name || "Guest" },
+                  { header: "Status", value: (e) => STATUS_LABELS[e.status] || e.status },
+                  { header: "Assigned", value: (e) => new Date(e.created_at).toLocaleDateString() },
+                ]}
+              />
+            </div>
 
+            {queue.length > 0 && (
+              <div className="mt-4">
+                <TableToolbar
+                  search={query}
+                  onSearch={setQuery}
+                  placeholder="Search project or client"
+                  active={queueFilter}
+                  onChip={setQueueFilter}
+                  chips={[
+                    { value: "all", label: "All", count: queue.length },
+                    { value: "open", label: "To review", count: stats.pendingCount },
+                    { value: "verified", label: "Verified", count: queue.length - stats.pendingCount },
+                  ]}
+                />
+              </div>
+            )}
             {queue.length ? (
               <div className="mt-4 overflow-hidden rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
@@ -483,7 +557,7 @@ export default function ExpertDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {queue.map((e) => (
+                    {shownQueue.map((e) => (
                       <tr key={e.id} className="border-t border-slate-100">
                         <td className="px-4 py-3 font-semibold text-ink-900">
                           <Link to={`/estimates/${e.id}`} className={`hover:underline ${theme.hoverText}`}>

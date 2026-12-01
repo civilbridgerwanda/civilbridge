@@ -112,7 +112,7 @@ export default function DashboardLayout({ navItems, searchPlaceholder, onSearch,
           </Link>
         </div>
 
-        <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Dashboard" className="sidebar-scroll flex-1 overflow-y-auto px-3 py-4">
           {groups.map((g, gi) => (
             <div key={g.name} className={gi > 0 ? "mt-6" : ""}>
               {mini ? (
@@ -252,7 +252,7 @@ export default function DashboardLayout({ navItems, searchPlaceholder, onSearch,
 
           <p className="hidden text-lg font-bold text-ink-900 lg:block">{pageTitle}</p>
 
-          <form onSubmit={handleSearchSubmit} className="relative ml-auto w-full max-w-sm lg:ml-6">
+          <form onSubmit={handleSearchSubmit} className="relative w-full max-w-md min-w-0 flex-1 sm:flex-none sm:basis-[28rem]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
@@ -264,6 +264,8 @@ export default function DashboardLayout({ navItems, searchPlaceholder, onSearch,
             />
           </form>
 
+          {/* Everything below sits on the right edge, as in the reference dashboards */}
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
           {primaryAction && (
             <Link
               to={primaryAction.to}
@@ -333,6 +335,7 @@ export default function DashboardLayout({ navItems, searchPlaceholder, onSearch,
                 </div>
               </div>
             )}
+          </div>
           </div>
         </header>
 

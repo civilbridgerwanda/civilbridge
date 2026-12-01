@@ -21,6 +21,10 @@ import {
   Ban,
   CheckCircle2,
   Send,
+  LifeBuoy,
+  ShieldCheck,
+  ArrowRight,
+  UserPlus,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -32,6 +36,13 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+import Panel from "../../components/dash/Panel";
+import StatCard from "../../components/dash/StatCard";
+import QuickActions from "../../components/dash/QuickActions";
+import TableToolbar from "../../components/dash/TableToolbar";
+import DashSkeleton from "../../components/dash/DashSkeleton";
+import ExportMenu from "../../components/dash/ExportMenu";
+import { AreaTrend, TrendBars, Donut, Ring, CHART } from "../../components/dash/charts";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/AuthContext";
 import { getRoleTheme } from "../../lib/roleTheme";
@@ -40,6 +51,7 @@ import { formatRelativeTime } from "../../lib/formatRelativeTime";
 import PropertyFormModal from "../../components/admin/PropertyFormModal";
 import PlanFormModal from "../../components/admin/PlanFormModal";
 import UserDetailModal from "../../components/admin/UserDetailModal";
+import AddUserModal from "../../components/admin/AddUserModal";
 import Modal from "../../components/Modal";
 import ExpertsPanel from "../../components/admin/ExpertsPanel";
 import ToursPanel from "../../components/admin/ToursPanel";
@@ -72,6 +84,7 @@ export default function AdminDashboard() {
   const [analytics, setAnalytics] = useState(null);
   const [estimates, setEstimates] = useState([]);
   const [users, setUsers] = useState([]);
+  const [allUsers, setAllUsers] = useState([]);
   const [subscribers, setSubscribers] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
   const [inquiries, setInquiries] = useState([]);
@@ -93,10 +106,13 @@ export default function AdminDashboard() {
   const [updatingUserId, setUpdatingUserId] = useState(null);
   const [updatingPaymentId, setUpdatingPaymentId] = useState(null);
   const [lastLoaded, setLastLoaded] = useState(null);
+  const [tableQuery, setTableQuery] = useState("");
+  const [tableChip, setTableChip] = useState("all");
 
   const [userSearch, setUserSearch] = useState(searchParams.get("search") || "");
   const [userRoleFilter, setUserRoleFilter] = useState("all");
   const [viewingUserId, setViewingUserId] = useState(null);
+  const [addingUser, setAddingUser] = useState(false);
 
   const [editingProperty, setEditingProperty] = useState(null);
   const [showPropertyForm, setShowPropertyForm] = useState(false);
@@ -108,6 +124,8 @@ export default function AdminDashboard() {
   const [campaignNotice, setCampaignNotice] = useState(null);
 
   function setTab(nextTab) {
+    setTableQuery("");
+    setTableChip("all");
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       if (nextTab === "Overview") next.delete("tab");
@@ -115,6 +133,11 @@ export default function AdminDashboard() {
       return next;
     });
   }
+
+  useEffect(() => {
+    setTableQuery("");
+    setTableChip("all");
+  }, [tab]);
 
   useEffect(() => {
     const fromUrl = searchParams.get("search");
@@ -145,6 +168,7 @@ export default function AdminDashboard() {
       setAnalytics(analyticsData);
       setEstimates(estimatesData);
       setUsers(usersData);
+      setAllUsers(usersData);
       setSubscribers(subscribersData);
       setCampaigns(campaignsData);
       setPayments(paymentsData);
@@ -393,6 +417,210 @@ export default function AdminDashboard() {
     return { estimateTrend, userTrend };
   }, [analytics]);
 
+  // Search and filter chips shared by the table tabs.
+  const has = (q, ...vals) => !q.trim() || vals.join(" ").toLowerCase().includes(q.trim().toLowerCase());
+  const fProperties = useMemo(
+    () => properties.filter((p) => has(tableQuery, p.title, formatLocation(p)) && (tableChip !== "pending" || p.is_approved === false)),
+    [properties, tableQuery, tableChip]
+  );
+  const fPlans = useMemo(() => plans.filter((p) => has(tableQuery, p.title)), [plans, tableQuery]);
+  const fInquiries = useMemo(
+    () => inquiries.filter((i) => has(tableQuery, i.full_name, i.email, i.Plan?.title) && (tableChip === "all" || i.status === tableChip)),
+    [inquiries, tableQuery, tableChip]
+  );
+  const fPayments = useMemo(
+    () => payments.filter((p) => has(tableQuery, p.payer?.full_name, p.payer?.email, p.provider_reference, p.notes) && (tableChip === "all" || p.status === tableChip)),
+    [payments, tableQuery, tableChip]
+  );
+  const fSubscribers = useMemo(() => subscribers.filter((s) => has(tableQuery, s.email)), [subscribers, tableQuery]);
+
+  const fmtShort = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1).replace(/\.0$/, "")}M` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : v);
+
+  // Everything the Overview and Payments charts show is worked out here from
+  // the data already loaded - nothing extra is fetched.
+  const overview = useMemo(() => {
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+      return { key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString(undefined, { month: "short" }), revenue: 0, payments: 0 };
+    });
+    for (const p of payments) {
+      const d = new Date(p.created_at);
+      const m = months.find((x) => x.key === `${d.getFullYear()}-${d.getMonth()}`);
+      if (m) {
+        m.payments += 1;
+        if (p.status === "completed") m.revenue += Number(p.amount) || 0;
+      }
+    }
+    const count = (list, fn) => list.filter(fn).length;
+    const roleLabel = { client: "Clients", expert: "Experts", property_owner: "Property owners", admin: "Admins" };
+    const roleColor = { client: CHART.navy, expert: CHART.amber, property_owner: CHART.mid, admin: CHART.light };
+    const usersByRole = Object.keys(roleLabel)
+      .map((r) => ({ label: roleLabel[r], value: count(allUsers, (u) => u.role === r), color: roleColor[r] }))
+      .filter((d) => d.value > 0);
+    const payLabel = { completed: "Completed", pending: "Pending", failed: "Failed", refunded: "Refunded" };
+    const payColor = { completed: CHART.navy, pending: CHART.amber, failed: "#dc2626", refunded: CHART.light };
+    const paymentsByStatus = Object.keys(payLabel)
+      .map((s) => ({ label: payLabel[s], value: count(payments, (p) => p.status === s), color: payColor[s] }))
+      .filter((d) => d.value > 0);
+    const stLabel = { draft: "Needs analysis", ai_generated: "Awaiting expert", under_review: "In review", verified: "Verified" };
+    const stColor = { draft: CHART.light, ai_generated: CHART.mid, under_review: CHART.amber, verified: CHART.navy };
+    const estimatesByStatus = Object.keys(stLabel)
+      .map((s) => ({ label: stLabel[s], value: count(estimates, (e) => e.status === s), color: stColor[s] }))
+      .filter((d) => d.value > 0);
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+    const userSpark = (analytics?.monthlyUserGrowth || []).map((m) => Object.entries(m).reduce((n, [k, v]) => (k === "label" ? n : n + (Number(v) || 0)), 0));
+    return {
+      revenueSeries: months,
+      totalRevenue: months.reduce((n, m) => n + m.revenue, 0),
+      usersByRole,
+      paymentsByStatus,
+      estimatesByStatus,
+      rings: {
+        experts: pct(stats?.verifiedExpertCount || 0, stats?.expertCount || 0),
+        estimates: pct(count(estimates, (e) => e.status === "verified"), estimates.length),
+        payments: pct(count(payments, (p) => p.status === "completed"), payments.length),
+        emails: pct(count(allUsers, (u) => u.email_verified), allUsers.length),
+      },
+      userSpark,
+      estimateSpark: (analytics?.weeklyEstimates || []).map((w) => w.count),
+      revenueSpark: months.map((m) => m.revenue),
+      latestEstimates: [...estimates].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 6),
+      latestPayments: [...payments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5),
+      openInquiries: count(inquiries, (i) => i.status === "new"),
+    };
+  }, [payments, allUsers, estimates, inquiries, stats, analytics]);
+
+  const attention = [
+    { count: stats?.awaitingAssignment || 0, label: "Estimates need an expert", hint: "Clients are waiting", tab: "Estimates" },
+    { count: payments.filter((p) => p.status === "pending").length, label: "Payments pending", hint: "Confirm or reject", tab: "Payments" },
+    { count: overview.openInquiries, label: "New plan inquiries", hint: "Assign an expert", tab: "Inquiries" },
+    { count: experts.filter((e) => !e.is_verified).length, label: "Experts to verify", hint: "Review their profiles", tab: "Experts" },
+    { count: properties.filter((p) => p.is_approved === false).length, label: "Listings to approve", hint: "Awaiting your approval", tab: "Properties" },
+  ].filter((a) => a.count > 0);
+
+  const D = (v) => (v ? new Date(v).toLocaleDateString() : "");
+  const exportConfig = useMemo(() => {
+    const configs = {
+      Overview: {
+        name: "platform-summary",
+        title: "Platform summary",
+        columns: [
+          { header: "Measure", value: (r) => r[0] },
+          { header: "Value", value: (r) => r[1] },
+        ],
+        rows: stats
+          ? [
+              ["Total users", stats.userCount],
+              ["Properties", stats.propertyCount],
+              ["Experts", stats.expertCount],
+              ["Verified experts", stats.verifiedExpertCount ?? 0],
+              ["Building plans", stats.planCount],
+              ["Estimates", stats.estimateCount],
+              ["Estimates waiting for an expert", stats.awaitingAssignment ?? 0],
+              ["Newsletter subscribers", stats.subscriberCount],
+              ["Revenue, last 6 months (RWF)", overview.totalRevenue],
+              ["Total revenue, completed (RWF)", analytics?.totalRevenue ?? ""],
+            ]
+          : [],
+      },
+      Estimates: {
+        name: "estimates",
+        title: "Estimates",
+        columns: [
+          { header: "Project", value: (e) => e.project_name },
+          { header: "Client", value: (e) => e.User?.full_name || "Guest" },
+          { header: "Type", value: (e) => e.project_type },
+          { header: "Status", value: (e) => e.status },
+          { header: "Priority", value: (e) => (e.priority ? "Yes" : "") },
+          { header: "Drawings", value: (e) => (e.drawings_requested ? "Yes" : "") },
+          { header: "Submitted", value: (e) => D(e.created_at) },
+        ],
+        rows: estimates,
+      },
+      Users: {
+        name: "users",
+        title: "Users",
+        columns: [
+          { header: "Name", value: (u) => u.full_name },
+          { header: "Email", value: (u) => u.email },
+          { header: "Role", value: (u) => u.role },
+          { header: "Plan", value: (u) => u.plan },
+          { header: "Email verified", value: (u) => (u.email_verified ? "Yes" : "No") },
+          { header: "Suspended", value: (u) => (u.is_suspended ? "Yes" : "") },
+          { header: "Joined", value: (u) => D(u.created_at) },
+        ],
+        rows: users,
+      },
+      Properties: {
+        name: "properties",
+        title: "Properties",
+        columns: [
+          { header: "Title", value: (p) => p.title },
+          { header: "Location", value: (p) => formatLocation(p) },
+          { header: "Price", value: (p) => `${p.currency || ""} ${Number(p.price).toLocaleString()}` },
+          { header: "Status", value: (p) => p.status },
+          { header: "Approved", value: (p) => (p.is_approved === false ? "No" : "Yes") },
+          { header: "Views", value: (p) => p.view_count },
+        ],
+        rows: fProperties,
+      },
+      Plans: {
+        name: "building-plans",
+        title: "Building plans",
+        columns: [
+          { header: "Title", value: (p) => p.title },
+          { header: "Price", value: (p) => `${p.currency || ""} ${Number(p.price).toLocaleString()}` },
+          { header: "Rating", value: (p) => p.rating || "" },
+          { header: "Reviews", value: (p) => p.review_count },
+          { header: "Views", value: (p) => p.view_count },
+        ],
+        rows: fPlans,
+      },
+      Inquiries: {
+        name: "plan-inquiries",
+        title: "Plan inquiries",
+        columns: [
+          { header: "Name", value: (i) => i.full_name },
+          { header: "Plan", value: (i) => i.Plan?.title || "" },
+          { header: "Email", value: (i) => i.email },
+          { header: "WhatsApp", value: (i) => i.whatsapp },
+          { header: "Message", value: (i) => i.message || "" },
+          { header: "Status", value: (i) => i.status },
+          { header: "Date", value: (i) => D(i.created_at) },
+        ],
+        rows: fInquiries,
+      },
+      Payments: {
+        name: "payments",
+        title: "Payments",
+        columns: [
+          { header: "Payer", value: (p) => p.payer?.full_name || "" },
+          { header: "Email", value: (p) => p.payer?.email || "" },
+          { header: "For", value: (p) => p.notes || (p.purpose || "").replace(/_/g, " ") },
+          { header: "Method", value: (p) => (p.payment_method || "").replace(/_/g, " ") },
+          { header: "Reference", value: (p) => p.provider_reference || "" },
+          { header: "Currency", value: (p) => p.currency },
+          { header: "Amount", value: (p) => Number(p.amount) },
+          { header: "Status", value: (p) => p.status },
+          { header: "Date", value: (p) => D(p.created_at) },
+        ],
+        rows: fPayments,
+      },
+      Newsletter: {
+        name: "newsletter-subscribers",
+        title: "Newsletter subscribers",
+        columns: [
+          { header: "Email", value: (s) => s.email },
+          { header: "Subscribed", value: (s) => D(s.subscribed_at) },
+          { header: "Status", value: (s) => (s.is_active ? "Active" : "Unsubscribed") },
+        ],
+        rows: fSubscribers,
+      },
+    };
+    return configs[tab] || null;
+  }, [tab, stats, analytics, estimates, users, fProperties, fPlans, fInquiries, fPayments, fSubscribers, overview.totalRevenue]);
+
   const statCards = stats
     ? [
         { icon: Users, label: "Total Users", value: stats.userCount, trend: trends.userTrend },
@@ -405,14 +633,18 @@ export default function AdminDashboard() {
     : [];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
       <Seo noindex title="Admin Dashboard" description="CivilBridge admin dashboard." path="/admin" />
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-ink-900">Platform Overview</h1>
-          <p className="mt-1 text-slate-500">Real-time insights for CivilBridge operations across Rwanda.</p>
+          <h1 className="text-2xl font-extrabold text-ink-900">{tab === "Overview" ? "Platform overview" : tab}</h1>
+          {tab === "Overview" && (
+            <p className="mt-1 text-slate-500">Real-time insights for CivilBridge operations across Rwanda.</p>
+          )}
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {exportConfig && !loading && <ExportMenu {...exportConfig} />}
         {lastLoaded && (
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
@@ -422,132 +654,212 @@ export default function AdminDashboard() {
             <span className="text-xs text-slate-400">Last update: {formatRelativeTime(lastLoaded)}</span>
           </div>
         )}
+        </div>
       </div>
 
-      <div className="mt-6 flex gap-2 overflow-x-auto border-b border-slate-200">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTab(t)}
-            className={`shrink-0 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ease-[cubic-bezier(.22,.61,.36,1)] ${
-              tab === t
-                ? `border-indigo-500 ${theme.text}`
-                : "border-transparent text-slate-500 hover:text-ink-900"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      {!loading && ["Properties", "Plans", "Inquiries", "Payments", "Newsletter"].includes(tab) && (
+        <div className="mt-6">
+          <TableToolbar
+            search={tableQuery}
+            onSearch={setTableQuery}
+            placeholder={{ Properties: "Search properties", Plans: "Search plans", Inquiries: "Search inquiries", Payments: "Search payer or reference", Newsletter: "Search subscribers" }[tab]}
+            active={tableChip}
+            onChip={setTableChip}
+            chips={
+              tab === "Payments"
+                ? ["all", "pending", "completed", "failed", "refunded"].map((v) => ({ value: v, label: v === "all" ? "All" : v[0].toUpperCase() + v.slice(1), count: v === "all" ? payments.length : payments.filter((p) => p.status === v).length }))
+                : tab === "Inquiries"
+                  ? ["all", "new", "contacted", "closed"].map((v) => ({ value: v, label: v === "all" ? "All" : v[0].toUpperCase() + v.slice(1), count: v === "all" ? inquiries.length : inquiries.filter((i) => i.status === v).length }))
+                  : tab === "Properties"
+                    ? [{ value: "all", label: "All", count: properties.length }, { value: "pending", label: "Awaiting approval", count: properties.filter((p) => p.is_approved === false).length }]
+                    : undefined
+            }
+          />
+        </div>
+      )}
 
       {loading && (
-        <div className="flex items-center justify-center py-24 text-slate-400">
-          <Loader2 className="h-6 w-6 animate-spin" />
+        <div className="mt-6">
+          <DashSkeleton />
         </div>
       )}
       {error && <p className="mt-8 text-red-600">{error}</p>}
 
       {!loading && !error && (
-        <div className="mt-8">
+        <div className="mt-6">
           {tab === "Overview" && (
             <div className="space-y-6">
-              {stats?.awaitingAssignment > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setTab("Estimates")}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-left transition-colors hover:bg-amber-100"
-                >
-                  <span className="flex items-center gap-3">
-                    <Clock className="h-5 w-5 text-amber-600" />
-                    <span>
-                      <span className="block font-bold text-ink-900">
-                        {stats.awaitingAssignment} estimate{stats.awaitingAssignment === 1 ? "" : "s"} waiting for an expert
-                      </span>
-                      <span className="text-sm text-slate-600">The client is waiting - assign an expert to move it on.</span>
-                    </span>
-                  </span>
-                  <span className="text-sm font-semibold text-amber-700">Assign now →</span>
-                </button>
-              )}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {statCards.map((c) => {
-                  const Icon = c.icon;
-                  const hasTrend = typeof c.trend === "number";
-                  const trendUp = c.trend >= 0;
-                  return (
-                    <div key={c.label} className="rounded-2xl border border-slate-200 p-6">
-                      <div className="flex items-center justify-between">
-                        <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${theme.iconChip}`}>
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        {hasTrend && (
-                          <span
-                            className={`flex items-center gap-1 text-xs font-semibold ${
-                              trendUp ? "text-emerald-600" : "text-red-500"
-                            }`}
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+                <Panel title="Needs your attention" subtitle={attention.length ? `${attention.length} thing${attention.length === 1 ? "" : "s"} waiting` : "Nothing is waiting"} className="min-w-0 lg:col-span-2">
+                  {attention.length ? (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {attention.map((a) => (
+                        <li key={a.label}>
+                          <button
+                            type="button"
+                            onClick={() => setTab(a.tab)}
+                            className="group flex w-full items-center gap-3 rounded-md border border-slate-200 p-3 text-left transition-colors hover:border-ink-700"
                           >
-                            {trendUp ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-                            {Math.abs(c.trend)}%
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-4 text-3xl font-extrabold text-ink-900">{c.value}</p>
-                      <p className="mt-1 text-sm text-slate-500">{c.label}</p>
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-accent-500 text-lg font-extrabold text-ink-900">{a.count}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold text-ink-900">{a.label}</span>
+                              <span className="block text-xs text-slate-500">{a.hint}</span>
+                            </span>
+                            <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-ink-700" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="flex items-center gap-2 text-sm text-slate-500">
+                      <ShieldCheck className="h-5 w-5 text-emerald-600" /> You're all caught up. Estimates, payments, inquiries, experts and listings are all handled.
+                    </p>
+                  )}
+                </Panel>
+                <QuickActions
+                  actions={[
+                    { icon: Calculator, label: "Assign estimates", onClick: () => setTab("Estimates") },
+                    { icon: Building2, label: "Add property", onClick: () => { setTab("Properties"); setEditingProperty(null); setShowPropertyForm(true); } },
+                    { icon: FileText, label: "Add plan", onClick: () => { setTab("Plans"); setEditingPlan(null); setShowPlanForm(true); } },
+                    { icon: Mail, label: "Send newsletter", onClick: () => setTab("Newsletter") },
+                  ]}
+                />
+              </div>
+              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key numbers">
+                <StatCard icon={Users} label="Total users" value={stats?.userCount ?? 0} delta={trends.userTrend} deltaSuffix="%" hint="vs previous month" tone="navy" spark={overview.userSpark} />
+                <StatCard icon={Calculator} label="Estimates" value={stats?.estimateCount ?? 0} delta={trends.estimateTrend} deltaSuffix="%" hint="vs previous week" tone="amber" spark={overview.estimateSpark} />
+                <StatCard icon={Wallet} label="Revenue, 6 months (RWF)" value={overview.totalRevenue.toLocaleString()} hint="Completed payments" tone="green" spark={overview.revenueSpark} />
+                <StatCard icon={HardHat} label="Experts" value={stats?.expertCount ?? 0} hint={`${stats?.verifiedExpertCount ?? 0} verified`} tone="blue" />
+              </section>
+              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="More numbers">
+                <StatCard icon={Building2} label="Properties" value={stats?.propertyCount ?? 0} tone="navy" />
+                <StatCard icon={FileText} label="Building plans" value={stats?.planCount ?? 0} tone="navy" />
+                <StatCard icon={LifeBuoy} label="New plan inquiries" value={overview.openInquiries} tone="amber" />
+                <StatCard icon={Mail} label="Newsletter subscribers" value={stats?.subscriberCount ?? 0} tone="blue" />
+              </section>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <Panel title="Revenue" subtitle="Completed payments per month, RWF" className="min-w-0 lg:col-span-2">
+                  <AreaTrend
+                    data={overview.revenueSeries}
+                    series={[{ key: "revenue", label: "Revenue (RWF)", color: CHART.navy }]}
+                    format={fmtShort}
+                  />
+                </Panel>
+                <Panel title="Users by role" className="min-w-0">
+                  {overview.usersByRole.length ? <Donut data={overview.usersByRole} centerLabel="Users" /> : <p className="text-sm text-slate-400">No users yet.</p>}
+                </Panel>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {analytics && (
+                  <Panel title="Estimate volume" subtitle="Last 4 weeks" className="min-w-0">
+                    <TrendBars data={analytics.weeklyEstimates} series={[{ key: "count", label: "Estimates", color: CHART.navy }]} height={220} />
+                  </Panel>
+                )}
+                <Panel title="Platform health" subtitle="Share of records in good standing" className="min-w-0">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-6">
+                    <Ring value={overview.rings.experts} label="Experts verified" color={CHART.navy} size={96} />
+                    <Ring value={overview.rings.estimates} label="Estimates verified" color={CHART.amber} size={96} />
+                    <Ring value={overview.rings.payments} label="Payments completed" color={CHART.mid} size={96} />
+                    <Ring value={overview.rings.emails} label="Emails verified" color="#059669" size={96} />
+                  </div>
+                </Panel>
+                <Panel title="Estimates by status" className="min-w-0">
+                  {overview.estimatesByStatus.length ? <Donut data={overview.estimatesByStatus} centerLabel="Estimates" /> : <p className="text-sm text-slate-400">No estimates yet.</p>}
+                </Panel>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <Panel
+                  title="Latest estimates"
+                  bodyClassName=""
+                  className="min-w-0 lg:col-span-2"
+                  action={<button type="button" onClick={() => setTab("Estimates")} className="text-sm font-semibold text-ink-700 hover:underline">View all</button>}
+                >
+                  {overview.latestEstimates.length ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] text-left text-sm">
+                        <thead className="bg-concrete-50 text-xs font-semibold text-slate-500">
+                          <tr>
+                            <th className="px-5 py-3">Project</th>
+                            <th className="px-5 py-3">Client</th>
+                            <th className="px-5 py-3">Status</th>
+                            <th className="px-5 py-3">Submitted</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {overview.latestEstimates.map((e) => (
+                            <tr key={e.id} className="border-t border-slate-100">
+                              <td className="px-5 py-3 font-semibold text-ink-900">{e.project_name}</td>
+                              <td className="px-5 py-3 text-slate-500">{e.User?.full_name || "Guest"}</td>
+                              <td className="px-5 py-3 text-slate-600">{{ draft: "Needs analysis", ai_generated: "Awaiting expert", under_review: "In review", verified: "Verified" }[e.status] || e.status}</td>
+                              <td className="px-5 py-3 text-slate-400">{new Date(e.created_at).toLocaleDateString()}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
-                  );
-                })}
+                  ) : (
+                    <p className="p-5 text-sm text-slate-400">No estimates yet.</p>
+                  )}
+                </Panel>
+                <Panel
+                  title="Latest payments"
+                  className="min-w-0"
+                  action={<button type="button" onClick={() => setTab("Payments")} className="text-sm font-semibold text-ink-700 hover:underline">View all</button>}
+                >
+                  {overview.latestPayments.length ? (
+                    <ul className="space-y-4">
+                      {overview.latestPayments.map((p) => (
+                        <li key={p.id} className="flex items-center justify-between gap-3">
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold text-ink-900">{p.payer?.full_name || "Unknown payer"}</span>
+                            <span className="block text-xs capitalize text-slate-400">
+                              {(p.purpose || "").replace(/_/g, " ")} - {new Date(p.created_at).toLocaleDateString()}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-right">
+                            <span className="block text-sm font-bold text-ink-900">{p.currency} {Number(p.amount).toLocaleString()}</span>
+                            <span className={`inline-block rounded-sm px-1.5 py-0.5 text-xs font-semibold capitalize ${paymentStatusStyles[p.status]}`}>{p.status}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-slate-400">No payments yet.</p>
+                  )}
+                </Panel>
               </div>
 
               {analytics && (
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <div className="rounded-2xl border border-slate-200 p-6">
-                    <p className="font-bold text-ink-900">Estimate Volume - Last 4 Weeks</p>
-                    <div className="mt-4 h-56">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={analytics.weeklyEstimates}>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                          <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                          <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={24} />
-                          <Tooltip cursor={{ fill: "#f8fafc" }} />
-                          <Bar dataKey="count" name="Estimates" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-slate-200 p-6">
-                    <p className="font-bold text-ink-900">User Growth - Last 6 Months</p>
-                    <div className="mt-4 h-56">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={analytics.monthlyUserGrowth}>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                          <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                          <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={24} />
-                          <Tooltip cursor={{ fill: "#f8fafc" }} />
-                          <Legend wrapperStyle={{ fontSize: 12 }} />
-                          <Bar dataKey="clients" name="Clients" stackId="a" fill="#8ea5c9" radius={[0, 0, 0, 0]} />
-                          <Bar dataKey="experts" name="Experts" stackId="a" fill="#03204c" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {stats?.estimatesByStatus && (
-                <div className="rounded-2xl border border-slate-200 p-6">
-                  <p className="font-bold text-ink-900">Estimates by status</p>
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    {Object.entries(stats.estimatesByStatus).map(([status, count]) => (
-                      <span
-                        key={status}
-                        className={`rounded-full px-3 py-1.5 text-sm font-semibold ${theme.iconChip}`}
-                      >
-                        {status.replace("_", " ")}: {count}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <Leaderboard
+                    title="Top rated experts"
+                    items={analytics.topExperts}
+                    render={(e) => (
+                      <>
+                        <p className="font-semibold text-ink-900">{e.full_name}</p>
+                        <p className="mt-0.5 text-xs text-slate-400">{e.specialty}</p>
+                      </>
+                    )}
+                    metric={(e) => <RatingBadge variant="compact" rating={e.rating} reviewCount={e.review_count} emptyLabel="No reviews" />}
+                  />
+                  <Leaderboard
+                    title="Most viewed properties"
+                    items={analytics.topProperties}
+                    render={(p) => (
+                      <>
+                        <p className="font-semibold text-ink-900">{p.title}</p>
+                        <p className="mt-0.5 text-xs text-slate-400">{formatLocation(p)}</p>
+                      </>
+                    )}
+                    metric={(p) => (
+                      <span className="flex items-center gap-1 text-sm font-semibold text-ink-700">
+                        <Eye className="h-3.5 w-3.5" /> {p.view_count}
                       </span>
-                    ))}
-                  </div>
+                    )}
+                  />
                 </div>
               )}
             </div>
@@ -560,7 +872,7 @@ export default function AdminDashboard() {
                 attention right now.
               </p>
 
-              <div className="rounded-2xl border border-slate-200 p-6">
+              <div className="rounded-md border border-slate-200 p-6">
                 <p className="font-bold text-ink-900">Feature Usage - Marketplace, Experts, Plans, Estimator, AI Studio</p>
                 <div className="mt-4 h-64">
                   <ResponsiveContainer width="100%" height="100%">
@@ -569,7 +881,7 @@ export default function AdminDashboard() {
                       <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={24} />
                       <Tooltip cursor={{ fill: "#f8fafc" }} />
-                      <Bar dataKey="value" name="Records" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="value" name="Records" fill="#0c2d6b" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -664,9 +976,16 @@ export default function AdminDashboard() {
                   <option value="property_owner">Property Owner</option>
                   <option value="admin">Admin</option>
                 </select>
+                <button
+                  type="button"
+                  onClick={() => setAddingUser(true)}
+                  className="inline-flex items-center gap-2 rounded-md bg-accent-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-accent-400"
+                >
+                  <UserPlus className="h-4 w-4" /> Add user
+                </button>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              <div className="overflow-x-auto rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500">
                     <tr>
@@ -797,7 +1116,7 @@ export default function AdminDashboard() {
                   <Plus className="h-4 w-4" /> Add Property
                 </button>
               </div>
-              <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              <div className="overflow-x-auto rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500">
                     <tr>
@@ -810,7 +1129,7 @@ export default function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {properties.map((p) => (
+                    {fProperties.map((p) => (
                       <tr key={p.id} className="border-t border-slate-100">
                         <td className="px-4 py-3 font-semibold text-ink-900">
                           {p.title}
@@ -888,7 +1207,7 @@ export default function AdminDashboard() {
                   <Plus className="h-4 w-4" /> Add Plan
                 </button>
               </div>
-              <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              <div className="overflow-x-auto rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500">
                     <tr>
@@ -901,7 +1220,7 @@ export default function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {plans.map((p) => (
+                    {fPlans.map((p) => (
                       <tr key={p.id} className="border-t border-slate-100">
                         <td className="px-4 py-3 font-semibold text-ink-900">{p.title}</td>
                         <td className="px-4 py-3 text-slate-500">{formatLocation(p)}</td>
@@ -951,7 +1270,7 @@ export default function AdminDashboard() {
           )}
 
           {tab === "Inquiries" && (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto rounded-md border border-slate-200">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-slate-500">
                   <tr>
@@ -966,7 +1285,7 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {inquiries.map((i) => (
+                  {fInquiries.map((i) => (
                     <tr key={i.id} className="border-t border-slate-100">
                       <td className="px-4 py-3 font-semibold text-ink-900">{i.full_name}</td>
                       <td className="px-4 py-3 text-slate-500">{i.Plan?.title || "—"}</td>
@@ -1032,7 +1351,7 @@ export default function AdminDashboard() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-slate-200 p-6">
+                <div className="rounded-md border border-slate-200 p-6">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                     <Wallet className="h-5 w-5" />
                   </span>
@@ -1041,14 +1360,14 @@ export default function AdminDashboard() {
                   </p>
                   <p className="mt-1 text-sm text-slate-500">Total Revenue (Completed)</p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 p-6">
+                <div className="rounded-md border border-slate-200 p-6">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                     <Clock className="h-5 w-5" />
                   </span>
                   <p className="mt-4 text-3xl font-extrabold text-ink-900">{analytics.pendingPaymentsCount}</p>
                   <p className="mt-1 text-sm text-slate-500">Pending Payments</p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 p-6">
+                <div className="rounded-md border border-slate-200 p-6">
                   <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${theme.iconChip}`}>
                     <CreditCard className="h-5 w-5" />
                   </span>
@@ -1057,7 +1376,16 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <Panel title="Revenue" subtitle="Completed payments per month, RWF" className="min-w-0 lg:col-span-2">
+                  <AreaTrend data={overview.revenueSeries} series={[{ key: "revenue", label: "Revenue (RWF)", color: CHART.navy }]} format={fmtShort} height={220} />
+                </Panel>
+                <Panel title="Payments by status" className="min-w-0">
+                  {overview.paymentsByStatus.length ? <Donut data={overview.paymentsByStatus} centerLabel="Payments" /> : <p className="text-sm text-slate-400">No payments yet.</p>}
+                </Panel>
+              </div>
+
+              <div className="overflow-x-auto rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500">
                     <tr>
@@ -1070,7 +1398,7 @@ export default function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {payments.map((p) => (
+                    {fPayments.map((p) => (
                       <tr key={p.id} className="border-t border-slate-100">
                         <td className="px-4 py-3 font-semibold text-ink-900">
                           {p.payer?.full_name || "—"}
@@ -1079,7 +1407,7 @@ export default function AdminDashboard() {
                         <td className="px-4 py-3 text-slate-600">
                           {p.notes || <span className="capitalize">{p.purpose.replace(/_/g, " ")}</span>}
                           {(p.purpose === "plan_upgrade" || p.purpose === "plan_license") && (
-                            <span className="block text-xs text-indigo-500">Unlocks automatically when completed</span>
+                            <span className="block text-xs text-ink-700">Unlocks automatically when completed</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-slate-500">
@@ -1124,7 +1452,7 @@ export default function AdminDashboard() {
                 Read-only visibility into direct conversations between clients, experts, and property owners -
                 for policy and compliance oversight, not for participating.
               </p>
-              <div className="overflow-hidden rounded-2xl border border-slate-200">
+              <div className="overflow-hidden rounded-md border border-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500">
                     <tr>
@@ -1171,7 +1499,7 @@ export default function AdminDashboard() {
 
           {tab === "Newsletter" && (
             <div className="space-y-8">
-              <div className="rounded-2xl border border-slate-200 p-6">
+              <div className="rounded-md border border-slate-200 p-6">
                 <p className="font-bold text-ink-900">Compose Newsletter</p>
                 <p className="mt-1 text-sm text-slate-500">
                   Sends to all {stats?.subscriberCount || 0} active subscribers.
@@ -1208,7 +1536,7 @@ export default function AdminDashboard() {
               {campaigns.length > 0 && (
                 <div>
                   <p className="font-bold text-ink-900">Past Campaigns</p>
-                  <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                  <div className="mt-3 overflow-x-auto rounded-md border border-slate-200">
                     <table className="w-full text-left text-sm">
                       <thead className="bg-slate-50 text-slate-500">
                         <tr>
@@ -1233,7 +1561,7 @@ export default function AdminDashboard() {
 
               <div>
                 <p className="font-bold text-ink-900">Subscribers</p>
-                <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                <div className="mt-3 overflow-x-auto rounded-md border border-slate-200">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 text-slate-500">
                       <tr>
@@ -1243,7 +1571,7 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {subscribers.map((s) => (
+                      {fSubscribers.map((s) => (
                         <tr key={s.id} className="border-t border-slate-100">
                           <td className="px-4 py-3 font-semibold text-ink-900">{s.email}</td>
                           <td className="px-4 py-3 text-slate-500">
@@ -1296,6 +1624,16 @@ export default function AdminDashboard() {
           onSaved={handlePlanSaved}
         />
       )}
+      {addingUser && (
+        <AddUserModal
+          onClose={() => setAddingUser(false)}
+          onCreated={(u) => {
+            setUsers((prev) => [u, ...prev]);
+            setAllUsers((prev) => [u, ...prev]);
+            setStats((prev) => (prev ? { ...prev, userCount: (prev.userCount ?? 0) + 1 } : prev));
+          }}
+        />
+      )}
       {viewingUserId && <UserDetailModal userId={viewingUserId} onClose={() => setViewingUserId(null)} />}
 
       {viewingConversationId && (
@@ -1339,7 +1677,7 @@ export default function AdminDashboard() {
 
 function Leaderboard({ title, items, render, metric }) {
   return (
-    <div className="rounded-2xl border border-slate-200 p-6">
+    <div className="rounded-md border border-slate-200 p-6">
       <p className="font-bold text-ink-900">{title}</p>
       {items?.length ? (
         <ol className="mt-4 space-y-3">
@@ -1430,7 +1768,7 @@ function EstimatesTab({ estimates, onPatch, filter, onFilter, updatingId, assign
               type="button"
               onClick={() => onFilter(value)}
               className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
-                filter === value ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                filter === value ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
               {label}
@@ -1439,7 +1777,7 @@ function EstimatesTab({ estimates, onPatch, filter, onFilter, updatingId, assign
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="overflow-x-auto rounded-md border border-slate-200">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="bg-slate-50 text-slate-500">
             <tr>
@@ -1465,7 +1803,7 @@ function EstimatesTab({ estimates, onPatch, filter, onFilter, updatingId, assign
                       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">Priority</span>
                     )}
                     {e.drawings_requested && (
-                      <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold uppercase text-violet-700">+ Drawings</span>
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">+ Drawings</span>
                     )}
                     {e.funding === "paid" && (
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700">Paid</span>
@@ -1518,7 +1856,7 @@ function EstimatesTab({ estimates, onPatch, filter, onFilter, updatingId, assign
                             type="button"
                             disabled={nudgingId === e.id}
                             onClick={() => nudge(e)}
-                            className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
+                            className="rounded-lg border border-slate-300 bg-concrete-50 px-2.5 py-1 font-semibold text-ink-900 hover:bg-concrete-100 disabled:opacity-60"
                           >
                             {nudgingId === e.id ? "Sending…" : "Follow up"}
                           </button>

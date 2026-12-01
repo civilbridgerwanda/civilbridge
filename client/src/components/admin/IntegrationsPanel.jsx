@@ -81,7 +81,7 @@ export default function IntegrationsPanel() {
           const s = STATE[integration.state] || STATE.off;
           const Icon = s.icon;
           return (
-            <div key={integration.key} className="rounded-2xl border border-slate-200 p-5">
+            <div key={integration.key} className="rounded-md border border-slate-200 p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-bold text-ink-900">{integration.label}</p>
@@ -107,7 +107,7 @@ export default function IntegrationsPanel() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 p-5">
+      <div className="rounded-md border border-slate-200 p-5">
         <p className="font-bold text-ink-900">Agent queue</p>
         <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
@@ -131,7 +131,7 @@ export default function IntegrationsPanel() {
             type="button"
             onClick={sendQueued}
             disabled={sending || agent?.state !== "active" || jobs.queued === 0}
-            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
           >
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             Send waiting jobs now

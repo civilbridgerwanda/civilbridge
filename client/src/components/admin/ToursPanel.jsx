@@ -84,7 +84,7 @@ export default function ToursPanel() {
               key={value}
               type="button"
               onClick={() => setFilter(value)}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${filter === value ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${filter === value ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
             >
               {label}
             </button>
@@ -92,7 +92,7 @@ export default function ToursPanel() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="overflow-x-auto rounded-md border border-slate-200">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-500">
             <tr>
@@ -125,7 +125,7 @@ export default function ToursPanel() {
                     value={v.status}
                     disabled={busyId === v.id}
                     onChange={(e) => setStatus(v, e.target.value)}
-                    className={`rounded-lg border-0 px-2 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-200 ${STATUS_STYLE[v.status]}`}
+                    className={`rounded-lg border-0 px-2 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-concrete-200 ${STATUS_STYLE[v.status]}`}
                   >
                     <option value="requested">Requested</option>
                     <option value="confirmed">Confirmed</option>

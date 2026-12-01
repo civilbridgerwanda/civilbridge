@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { Loader2, Plus, Building2, MapPin, Trash2, Eye, TrendingUp, CheckCircle2, Clock } from "lucide-react";
+import { Plus, Building2, MapPin, Trash2, Eye, TrendingUp, CheckCircle2, Clock, Contact, MessageSquare, Calculator, UserCog } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/AuthContext";
 import { getRoleTheme } from "../../lib/roleTheme";
@@ -8,6 +8,12 @@ import Seo from "../../components/Seo";
 import { formatLocation } from "../../lib/locations";
 import Panel from "../../components/dash/Panel";
 import StatCard from "../../components/dash/StatCard";
+import ExportMenu from "../../components/dash/ExportMenu";
+import NextSteps from "../../components/dash/NextSteps";
+import QuickActions from "../../components/dash/QuickActions";
+import TableToolbar from "../../components/dash/TableToolbar";
+import DashSkeleton from "../../components/dash/DashSkeleton";
+import { profileScore } from "../../components/dash/ProfileCompletion";
 import Calendar from "../../components/dash/Calendar";
 import { TrendBars, ShareBars, CHART } from "../../components/dash/charts";
 
@@ -26,6 +32,8 @@ export default function PropertyOwnerDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [removingId, setRemovingId] = useState(null);
+  const [query, setQuery] = useState("");
+  const [listFilter, setListFilter] = useState("all");
 
   useEffect(() => {
     if (!token) return;
@@ -100,6 +108,23 @@ export default function PropertyOwnerDashboard() {
     [properties]
   );
 
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return properties.filter(
+      (p) =>
+        (listFilter === "all" ||
+          (listFilter === "pending" ? !p.is_approved : p.is_approved && p.status === listFilter)) &&
+        (!q || `${p.title} ${formatLocation(p)}`.toLowerCase().includes(q))
+    );
+  }, [properties, query, listFilter]);
+
+  const steps = [
+    { key: "listing", label: "List your first property", done: properties.length > 0, to: "/list-property" },
+    { key: "approved", label: "Get a listing approved", hint: "Our team reviews each new listing.", done: properties.some((p) => p.is_approved), to: "/my-properties" },
+    { key: "profile", label: "Complete your profile", hint: "Buyers contact people they can see.", done: profileScore(user) >= 80, to: "/settings" },
+    { key: "views", label: "Reach your first 10 views", done: stats.totalViews >= 10, to: "/marketplace" },
+  ];
+
   if (user?.role === "expert") {
     return <Navigate to="/expert-dashboard" replace />;
   }
@@ -118,12 +143,27 @@ export default function PropertyOwnerDashboard() {
                 : "Every listing you own, how often it is viewed, and what is coming up."}
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+          <ExportMenu
+            name="my-properties"
+            title="My properties"
+            rows={properties}
+            columns={[
+              { header: "Title", value: (p) => p.title },
+              { header: "Location", value: (p) => formatLocation(p) },
+              { header: "Price", value: (p) => `${p.currency} ${Number(p.price).toLocaleString()}` },
+              { header: "Status", value: (p) => p.status },
+              { header: "Approved", value: (p) => (p.is_approved ? "Yes" : "No") },
+              { header: "Views", value: (p) => p.view_count },
+            ]}
+          />
           <Link
             to="/list-property"
             className="inline-flex h-11 items-center gap-2 rounded-sm bg-accent-500 px-5 text-sm font-bold text-ink-900 transition-colors duration-200 hover:bg-accent-400"
           >
             <Plus className="h-4 w-4" /> Add property
           </Link>
+          </div>
         </div>
         <div className="h-1 bg-accent-500" />
       </section>
@@ -134,11 +174,7 @@ export default function PropertyOwnerDashboard() {
         </p>
       )}
 
-      {loading && (
-        <div className="flex items-center justify-center py-24 text-slate-400">
-          <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-      )}
+      {loading && <DashSkeleton />}
       {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
@@ -150,21 +186,25 @@ export default function PropertyOwnerDashboard() {
             <StatCard icon={TrendingUp} label="Total views" value={stats.totalViews} tone="blue" />
           </section>
 
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="min-w-0 space-y-6 lg:col-span-2">
-              <Panel title="New listings" subtitle="Last 6 months">
-                <TrendBars data={listingsPerMonth} series={[{ key: "listings", label: "Listings", color: CHART.navy }]} height={220} />
-              </Panel>
-              <Panel title="Views by listing" subtitle="Your most viewed properties">
-                {viewsByListing.length ? <ShareBars data={viewsByListing} /> : <p className="text-sm text-slate-400">No views yet.</p>}
-              </Panel>
-            </div>
-            <Calendar events={calendarEvents} emptyText="Your listing dates will appear here." />
-          </section>
-
+          {properties.length > 0 && (
+            <TableToolbar
+              search={query}
+              onSearch={setQuery}
+              placeholder="Search your listings"
+              active={listFilter}
+              onChip={setListFilter}
+              chips={[
+                { value: "all", label: "All", count: properties.length },
+                { value: "available", label: "Available", count: stats.available },
+                { value: "pending", label: "Awaiting approval", count: stats.pendingApproval },
+                { value: "sold", label: "Sold", count: properties.filter((p) => p.status === "sold").length },
+              ]}
+            />
+          )}
           {properties.length ? (
-            <div className="grid gap-5 sm:grid-cols-2">
-              {properties.map((p) => (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {shown.length === 0 && <p className="text-sm text-slate-400 sm:col-span-2 xl:col-span-3">No listings match your search.</p>}
+              {shown.map((p) => (
                 <div key={p.id} className="overflow-hidden rounded-md border border-slate-200 transition-shadow duration-200 ease-[cubic-bezier(.22,.61,.36,1)] hover:shadow-md">
                   <div className="relative" style={{ aspectRatio: "16 / 9" }}>
                     {p.image_url ? (
@@ -225,6 +265,32 @@ export default function PropertyOwnerDashboard() {
               </Link>
             </div>
           )}
+
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="min-w-0 space-y-6 lg:col-span-2">
+              <Panel title="New listings" subtitle="Last 6 months">
+                <TrendBars data={listingsPerMonth} series={[{ key: "listings", label: "Listings", color: CHART.navy }]} height={220} />
+              </Panel>
+              <Panel title="Views by listing" subtitle="Your most viewed properties">
+                {viewsByListing.length ? <ShareBars data={viewsByListing} /> : <p className="text-sm text-slate-400">No views yet.</p>}
+              </Panel>
+            </div>
+            <div className="min-w-0 space-y-6">
+              <NextSteps steps={steps} />
+              <QuickActions
+                actions={[
+                  { to: "/list-property", icon: Plus, label: "Add property" },
+                  { to: "/marketplace", icon: Building2, label: "Marketplace" },
+                  { to: "/experts", icon: Contact, label: "Find an expert" },
+                  { to: "/estimator", icon: Calculator, label: "Estimator" },
+                  { to: "/messages", icon: MessageSquare, label: "Messages" },
+                  { to: "/settings", icon: UserCog, label: "My profile" },
+                ]}
+              />
+              <Calendar events={calendarEvents} emptyText="Your listing dates will appear here." />
+            </div>
+          </section>
+
         </div>
       )}
     </div>

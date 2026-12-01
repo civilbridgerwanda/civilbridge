@@ -1,4 +1,6 @@
 import { Op } from "sequelize";
+import bcrypt from "bcryptjs";
+import { accountCreatedEmail } from "../config/emailTemplates.js";
 import {
   User,
   Property,
@@ -290,6 +292,82 @@ export async function listUsers(req, res) {
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Failed to fetch users" });
+  }
+}
+
+// POST /api/admin/users  { full_name, email, password, role, plan?, phone?,
+//                          email_verified?, send_email? }
+// An admin adding an account by hand (e.g. onboarding an expert or a
+// partner). The
+// admin shares the temporary password directly - it is never emailed and
+// never returned by any endpoint.
+export async function createUser(req, res) {
+  try {
+    const full_name = String(req.body.full_name || "").trim();
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+    const role = req.body.role || "client";
+    const plan = req.body.plan || "starter";
+    const phone = String(req.body.phone || "").trim();
+
+    if (full_name.length < 2) return res.status(400).json({ success: false, message: "Enter the person's full name" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: "Enter a valid email address" });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, message: "Password must be at least 8 characters" });
+    }
+    if (!["client", "expert", "property_owner", "admin"].includes(role)) {
+      return res.status(400).json({ success: false, message: "Invalid role" });
+    }
+    if (!["starter", "professional", "business"].includes(plan)) {
+      return res.status(400).json({ success: false, message: "Invalid plan" });
+    }
+    if (phone && !/^[+\d][\d\s().-]{6,24}$/.test(phone)) {
+      return res.status(400).json({ success: false, message: "Enter a valid phone number" });
+    }
+
+    if (await User.findOne({ where: { email } })) {
+      return res.status(409).json({ success: false, message: "An account with that email already exists" });
+    }
+
+    const user = await User.create({
+      full_name,
+      email,
+      phone: phone || null,
+      role,
+      plan,
+      password_hash: await bcrypt.hash(password, 10),
+      // Admin-created accounts are trusted: verified by default so the person
+      // can review, pay and use the platform straight away.
+      email_verified: req.body.email_verified !== false,
+    });
+
+    if (req.body.send_email !== false) {
+      sendMail({
+        to: email,
+        subject: "Your CivilBridge account is ready",
+        html: accountCreatedEmail(full_name, email),
+      }).catch(() => {});
+    }
+
+    res.status(201).json({
+      success: true,
+      data: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        email_verified: user.email_verified,
+        is_suspended: false,
+        plan: user.plan,
+        requested_plan: null,
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Failed to create user" });
   }
 }
 

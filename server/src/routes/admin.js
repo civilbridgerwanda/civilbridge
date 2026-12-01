@@ -14,6 +14,7 @@ router.patch("/estimates/:id/assign", adminOps.assignEstimateToExpert);
 router.post("/estimates/:id/nudge", adminOps.nudgeEstimate);
 
 router.get("/users", adminController.listUsers);
+router.post("/users", adminController.createUser);
 router.get("/users/:id", adminController.getUserDetail);
 router.patch("/users/:id/role", adminController.updateUserRole);
 router.patch("/users/:id/plan", adminController.updateUserPlan);

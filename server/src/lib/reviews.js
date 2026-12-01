@@ -232,6 +232,7 @@ export async function submitReview(kind, id, userId, body, io) {
   if (!created) {
     review.rating = rating;
     review.comment = comment;
+    review.updated_at = new Date();
     if (!review.basis) review.basis = eligibility.basis;
     await review.save();
   }

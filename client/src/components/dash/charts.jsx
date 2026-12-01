@@ -10,6 +10,8 @@ import {
   Pie,
   Cell,
   Legend,
+  AreaChart,
+  Area,
 } from "recharts";
 
 // One palette for every dashboard chart, taken from the brand: navy, amber,
@@ -128,3 +130,83 @@ export const monthKey = (value) => {
   const d = new Date(value);
   return `${d.getFullYear()}-${d.getMonth()}`;
 };
+
+/** Smooth area with a soft fill. series: [{ key, label, color }] */
+export function AreaTrend({ data, series, height = 260, format = (v) => v }) {
+  return (
+    <div style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            {series.map((s) => (
+              <linearGradient key={s.key} id={`fill-${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={s.color} stopOpacity={0.28} />
+                <stop offset="100%" stopColor={s.color} stopOpacity={0} />
+              </linearGradient>
+            ))}
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART.grid} />
+          <XAxis dataKey="label" tick={{ fontSize: 12, fill: CHART.axis }} axisLine={false} tickLine={false} />
+          <YAxis tickFormatter={format} allowDecimals={false} tick={{ fontSize: 12, fill: CHART.axis }} axisLine={false} tickLine={false} width={44} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(v) => format(v)} />
+          {series.length > 1 && <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />}
+          {series.map((s) => (
+            <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.5} fill={`url(#fill-${s.key})`} dot={false} activeDot={{ r: 4 }} />
+          ))}
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** A tiny trend line for inside a stat card. values: number[] */
+export function Sparkline({ values, color = CHART.navy, height = 36 }) {
+  const data = values.map((v, i) => ({ i, v }));
+  const id = `spark-${color.replace("#", "")}`;
+  return (
+    <div style={{ height }} aria-hidden="true">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.3} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#${id})`} dot={false} isAnimationActive={false} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Circular progress. value 0-100. */
+export function Ring({ value, label, sublabel, color = CHART.navy, size = 112 }) {
+  const v = Math.max(0, Math.min(100, Math.round(value || 0)));
+  const r = 44;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="flex flex-col items-center text-center">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" role="img" aria-label={`${label}: ${v}%`}>
+          <circle cx="50" cy="50" r={r} fill="none" stroke={CHART.grid} strokeWidth="9" />
+          <circle
+            cx="50"
+            cy="50"
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c - (c * v) / 100}
+            style={{ transition: "stroke-dashoffset .8s cubic-bezier(.22,.61,.36,1)" }}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-xl font-extrabold text-ink-900">{v}%</span>
+      </div>
+      <p className="mt-2 text-sm font-semibold text-ink-900">{label}</p>
+      {sublabel && <p className="text-xs text-slate-400">{sublabel}</p>}
+    </div>
+  );
+}

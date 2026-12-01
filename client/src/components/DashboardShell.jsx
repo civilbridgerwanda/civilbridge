@@ -13,6 +13,10 @@ import {
   LifeBuoy,
   Contact,
   Home,
+  HelpCircle,
+  HardHat,
+  MapPinned,
+  Plug,
 } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
 import { useUnreadMessagesCount } from "../lib/useUnreadMessages";
@@ -29,6 +33,7 @@ export default function DashboardShell() {
   if (!user) return <Navigate to="/sign-in" state={{ from: location.pathname }} replace />;
 
   const messagesItem = { to: "/messages", label: "Messages", icon: MessageSquare, badge: unreadMessages, group: "Account" };
+  const helpItem = { to: "/help", label: "Help center", icon: HelpCircle, group: "Account" };
   const settingsItem = { to: "/settings", label: "Settings", icon: Settings, group: "Account" };
 
   let navItems;
@@ -45,11 +50,15 @@ export default function DashboardShell() {
       { to: "/admin?tab=Payments", label: "Payments", icon: CreditCard, group: "Work" },
       { to: "/admin?tab=Conversations", label: "Conversations", icon: MessageSquare, group: "Work" },
       { to: "/admin?tab=Users", label: "Users", icon: Users, group: "Content" },
+      { to: "/admin?tab=Experts", label: "Experts", icon: HardHat, group: "Content" },
       { to: "/admin?tab=Properties", label: "Properties", icon: Building2, group: "Content" },
+      { to: "/admin?tab=Tours", label: "Site tours", icon: MapPinned, group: "Content" },
       { to: "/admin?tab=Plans", label: "Plans", icon: FileText, group: "Content" },
       { to: "/admin?tab=Newsletter", label: "Newsletter", icon: Mail, group: "Content" },
+      { to: "/admin?tab=Integrations", label: "Integrations", icon: Plug, group: "System" },
       messagesItem,
       settingsItem,
+      helpItem,
     ];
     searchPlaceholder = "Search users by name or email...";
     onSearch = (q) => navigate(`/admin?tab=Users&search=${encodeURIComponent(q)}`);
@@ -64,6 +73,7 @@ export default function DashboardShell() {
       { to: "/payments", label: "Payments", icon: CreditCard, group: "Account" },
       messagesItem,
       settingsItem,
+      helpItem,
     ];
     searchPlaceholder = "Search the expert directory...";
     onSearch = (q) => navigate(`/experts?search=${encodeURIComponent(q)}`);
@@ -82,6 +92,7 @@ export default function DashboardShell() {
       { to: "/payments", label: "Payments", icon: CreditCard, group: "Account" },
       messagesItem,
       settingsItem,
+      helpItem,
     ];
     searchPlaceholder = "Search properties...";
     onSearch = (q) => navigate(`/marketplace?search=${encodeURIComponent(q)}`);
@@ -98,6 +109,7 @@ export default function DashboardShell() {
       { to: "/payments", label: "Payments", icon: CreditCard, group: "Account" },
       messagesItem,
       settingsItem,
+      helpItem,
     ];
     searchPlaceholder = "Search properties...";
     onSearch = (q) => navigate(`/marketplace?search=${encodeURIComponent(q)}`);

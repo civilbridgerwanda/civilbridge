@@ -1,12 +1,30 @@
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
+// A proxy/server outage answers with an HTML error page (e.g. nginx's
+// "502 Bad Gateway"). Turn that into a readable message instead of letting
+// JSON.parse throw "Unexpected token '<'" at the person.
+async function readJson(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    const err = new Error(
+      res.status >= 500 || res.status === 404
+        ? `The server isn't responding right now (HTTP ${res.status}). Please try again in a moment.`
+        : "The server sent an unexpected response. Please try again."
+    );
+    err.status = res.status;
+    throw err;
+  }
+}
+
 async function request(path, options = {}) {
   const { headers, ...rest } = options;
   const res = await fetch(`${API_URL}${path}`, {
     headers: { "Content-Type": "application/json", ...headers },
     ...rest,
   });
-  const json = await res.json();
+  const json = await readJson(res);
   if (!res.ok || !json.success) {
     // Attach the HTTP status and any structured error code (e.g.
     // "OUT_OF_CREDITS") so callers can branch on *why* a request failed
@@ -34,7 +52,7 @@ async function uploadFile(path, file, token) {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
-  const json = await res.json();
+  const json = await readJson(res);
   if (!res.ok || !json.success) {
     throw new Error(json.message || "Upload failed");
   }
@@ -49,7 +67,7 @@ async function uploadFiles(path, files, token) {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
-  const json = await res.json();
+  const json = await readJson(res);
   if (!res.ok || !json.success) {
     throw new Error(json.message || "Upload failed");
   }
@@ -219,6 +237,12 @@ export const api = {
       headers: { Authorization: `Bearer ${token}` },
     });
   },
+  adminCreateUser: (payload, token) =>
+    request("/admin/users", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
   adminUserDetail: (id, token) => request(`/admin/users/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
   updateUserRole: (id, role, token) =>
     request(`/admin/users/${id}/role`, {

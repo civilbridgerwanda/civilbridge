@@ -38,6 +38,18 @@ export function welcomeEmail(name) {
   );
 }
 
+export function accountCreatedEmail(rawName, rawEmail) {
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const name = esc(rawName);
+  const email = esc(rawEmail);
+  return wrap(
+    `Welcome, ${name}!`,
+    `<p>A CivilBridge administrator has created an account for you.</p>
+     <p>Sign in with <strong>${email}</strong> and the temporary password your administrator shared with you. Please change it under Settings &rarr; Security after your first sign-in.</p>
+     ${button("Sign in to CivilBridge", "/login")}`
+  );
+}
+
 export function otpEmail(code) {
   return wrap(
     "Verify your email",
