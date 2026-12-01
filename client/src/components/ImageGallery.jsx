@@ -72,6 +72,7 @@ export default function ImageGallery({
   rounded = true,
   lockedFrom = null,
   onLockedClick,
+  heroClassName = "h-[calc(100dvh-56px)] min-h-[320px] max-h-[820px]",
 }) {
   const slots = [
     ...(images || []).map((url) => ({ type: classify(url), url })),
@@ -118,7 +119,7 @@ export default function ImageGallery({
   if (layout === "hero") {
     return (
       <div
-        className={`relative w-full overflow-hidden bg-black ${rounded ? "rounded-2xl" : ""} h-[calc(100dvh-56px)] min-h-[320px] max-h-[820px]`}
+        className={`relative w-full overflow-hidden bg-black ${rounded ? "rounded-2xl" : ""} ${heroClassName}`}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
