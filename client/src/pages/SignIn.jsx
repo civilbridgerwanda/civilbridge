@@ -1,3 +1,4 @@
+import { homeFor } from "../lib/roles";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -19,15 +20,15 @@ export default function SignIn() {
   const [error, setError] = useState(() => describeOauthError(searchParams.get("oauth_error")));
   const [submitting, setSubmitting] = useState(false);
 
-  const redirectTo = location.state?.from || "/";
+  const redirectFrom = location.state?.from;
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      await login(email, password);
-      navigate(redirectTo, { replace: true });
+      const signedIn = await login(email, password);
+      navigate(redirectFrom || homeFor(signedIn), { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

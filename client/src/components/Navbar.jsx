@@ -1,6 +1,7 @@
+import { homeFor, dashboardLabel } from "../lib/roles";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, LayoutDashboard, Menu, X, Phone, Mail, MapPin, Facebook, Instagram, Linkedin, Search } from "lucide-react";
+import { LogOut, LayoutDashboard, Building2, Settings as SettingsIcon, Menu, X, Phone, Mail, MapPin, Facebook, Instagram, Linkedin, Search } from "lucide-react";
 import Logo from "./Logo";
 import { useAuth } from "../lib/AuthContext";
 import NotificationBell from "./NotificationBell";
@@ -150,22 +151,17 @@ export default function Navbar() {
                   </button>
                   {menuOpen && (
                     <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
-                      <Link to="/dashboard" className={menuItem}>
-                        <LayoutDashboard className="h-4 w-4" /> My Dashboard
+                      <Link to={homeFor(user)} className={menuItem}>
+                        <LayoutDashboard className="h-4 w-4" /> {dashboardLabel(user)}
                       </Link>
-                      {(user.role === "expert" || user.role === "admin") && (
-                        <Link to="/expert-dashboard" className={menuItem}>
-                          <LayoutDashboard className="h-4 w-4" /> Expert Dashboard
-                        </Link>
-                      )}
                       {user.role === "property_owner" && (
                         <Link to="/my-properties" className={menuItem}>
-                          <LayoutDashboard className="h-4 w-4" /> My Properties
+                          <Building2 className="h-4 w-4" /> My properties
                         </Link>
                       )}
-                      {user.role === "admin" && (
-                        <Link to="/admin" className={menuItem}>
-                          <LayoutDashboard className="h-4 w-4" /> Admin Dashboard
+                      {user.role !== "admin" && (
+                        <Link to="/settings" className={menuItem}>
+                          <SettingsIcon className="h-4 w-4" /> Settings
                         </Link>
                       )}
                       <button type="button" onClick={handleLogout} className={menuItem}>
@@ -233,7 +229,7 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="mt-6 grid gap-3">
-              <Link to="/dashboard" className="rounded-sm bg-ink-900 px-5 py-3 text-center font-bold text-white">My Dashboard</Link>
+              <Link to={homeFor(user)} className="rounded-sm bg-ink-900 px-5 py-3 text-center font-bold text-white">{dashboardLabel(user)}</Link>
               <button type="button" onClick={handleLogout} className="rounded-sm border-2 border-ink-900 px-5 py-3 font-bold text-ink-900">Sign Out</button>
             </div>
           )}

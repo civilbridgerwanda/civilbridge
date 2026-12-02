@@ -90,13 +90,17 @@ export default function ExpertDashboard() {
     if (!token) return;
     setLoading(true);
     setError(null);
-    Promise.all([
-      api.getMyExpertProfile(token),
-      api.getAssignedEstimates(token),
-      api.getMyAssignedPlanInquiries(token),
-    ])
-      .then(([p, assigned, inquiries]) => {
+    // The profile comes first: the queue and inquiries only exist for an
+    // account that has one, and asking without one just returns a 403.
+    api
+      .getMyExpertProfile(token)
+      .then(async (p) => {
         setProfile(p);
+        if (!p) return;
+        const [assigned, inquiries] = await Promise.all([
+          api.getAssignedEstimates(token),
+          api.getMyAssignedPlanInquiries(token),
+        ]);
         setQueue(assigned.estimates);
         setExpertId(assigned.expertId);
         setAssignedInquiries(inquiries);
@@ -243,6 +247,10 @@ export default function ExpertDashboard() {
   if (user && user.role !== "expert" && user.role !== "admin") {
     return <Navigate to="/join-as-expert" replace />;
   }
+  // Admins work from their own dashboard; this page is for expert accounts.
+  if (user?.role === "admin" && !loading && !profile) {
+    return <Navigate to="/admin" replace />;
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6">
@@ -257,17 +265,19 @@ export default function ExpertDashboard() {
             <PlanBadge plan={user?.plan} />
           </div>
           <p className="mt-2 max-w-2xl text-slate-300">
-            {actionNeededCount > 0
+            {!loading && !profile
+              ? "Finish setting up your expert profile to start receiving work."
+              : actionNeededCount > 0
               ? `${actionNeededCount} item${actionNeededCount === 1 ? "" : "s"} waiting on you: ${stats.pendingCount} estimate${stats.pendingCount === 1 ? "" : "s"} in your queue${newInquiryCount > 0 ? ` and ${newInquiryCount} new plan inquir${newInquiryCount === 1 ? "y" : "ies"}` : ""}.`
               : "Your queue is clear. We'll notify you when the team sends you new work."}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
+            {(loading || profile) && <Link
               to="/settings?tab=professional"
               className="inline-flex h-11 items-center gap-2 rounded-sm bg-accent-500 px-5 text-sm font-bold text-ink-900 transition-colors duration-200 hover:bg-accent-400"
             >
               <Pencil className="h-4 w-4" /> Edit profile
-            </Link>
+            </Link>}
             {profile && (
               <Link
                 to={`/experts/${expertId || profile.id}`}
@@ -285,7 +295,19 @@ export default function ExpertDashboard() {
       {loading && <DashSkeleton />}
       {error && <p className="mt-8 text-red-600">{error}</p>}
 
-      {!loading && !error && (
+      {!loading && !error && !profile && (
+        <section className="rounded-md border border-concrete-200 bg-white p-8 text-center shadow-card-rest">
+          <h2 className="text-xl font-bold text-ink-900">Create your expert profile to get started</h2>
+          <p className="mx-auto mt-2 max-w-md text-slate-600">
+            Your profile is what clients see in the Expert Directory. Once it is live, estimates and plan inquiries assigned to you appear here.
+          </p>
+          <Link to="/join-as-expert" className="mt-5 inline-flex h-11 items-center rounded-md bg-accent-500 px-5 font-semibold text-ink-900 hover:bg-accent-400">
+            Create expert profile
+          </Link>
+        </section>
+      )}
+
+      {!loading && !error && profile && (
         <div className="space-y-6">
           <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
             <StatCard icon={ListChecks} label="In queue" value={stats.pendingCount} hint="Waiting for your review" tone="amber" />
