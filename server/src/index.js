@@ -31,6 +31,7 @@ import agentRouter from "./routes/agent.js";
 import statsRouter from "./routes/stats.js";
 import pricingRouter from "./routes/pricing.js";
 import feedsRouter from "./routes/feeds.js";
+import articlesRouter from "./routes/articles.js";
 import { startAgentSweeper } from "./agent/jobs.js";
 import { startMaintenance } from "./lib/maintenance.js";
 
@@ -99,6 +100,7 @@ app.use(passport.initialize());
 // Health check (useful for uptime monitors / Google Cloud load balancer checks)
 app.get("/api/health", (req, res) => res.json({ success: true, status: "ok" }));
 
+app.use("/api/news", articlesRouter);
 app.use("/api/properties", propertiesRouter);
 app.use("/api/experts", expertsRouter);
 app.use("/api/estimates", estimatorRouter);

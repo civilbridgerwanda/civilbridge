@@ -6,6 +6,7 @@ import PageHero from "../components/PageHero";
 import CtaBand from "../components/CtaBand";
 import NewsCard from "../components/NewsCard";
 import ShareMenu from "../components/ShareMenu";
+import ArticleEngagement from "../components/ArticleEngagement";
 import { news, formatNewsDate, readMinutes } from "../data/news";
 
 export function NewsList() {
@@ -126,6 +127,8 @@ export function NewsArticle() {
               <p className="mb-3 text-sm font-semibold text-ink-900">Share this article</p>
               <ShareMenu title={a.title} text={a.excerpt} inline />
             </div>
+
+            <ArticleEngagement slug={a.slug} />
           </article>
 
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-28 lg:self-start">

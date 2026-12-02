@@ -481,6 +481,27 @@ CREATE TABLE IF NOT EXISTS property_visits (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- Likes / dislikes and comments on news articles. Articles live in the
+-- client (client/src/data/news.js), so they are keyed by slug, not by an id.
+CREATE TABLE IF NOT EXISTS article_reactions (
+  article_slug VARCHAR(160) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  value TINYINT NOT NULL,              -- 1 = like, -1 = dislike
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (article_slug, user_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS article_comments (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  article_slug VARCHAR(160) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_article_comments_slug (article_slug, created_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ==SEED DATA BELOW== (migrate.js splits the file on this exact comment
 -- to run column backfills between table creation and seeding - see its
 -- comment for why that order matters)

@@ -243,6 +243,15 @@ export const api = {
       headers: { Authorization: `Bearer ${token}` },
     });
   },
+  // News article likes / dislikes / comments (articles are keyed by slug).
+  getArticleEngagement: (slug, token) =>
+    request(`/news/${slug}/engagement`, token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+  reactToArticle: (slug, value, token) =>
+    request(`/news/${slug}/reaction`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ value }) }),
+  commentOnArticle: (slug, body, token) =>
+    request(`/news/${slug}/comments`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ body }) }),
+  deleteArticleComment: (slug, id, token) =>
+    request(`/news/${slug}/comments/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }),
   adminCreateUser: (payload, token) =>
     request("/admin/users", {
       method: "POST",

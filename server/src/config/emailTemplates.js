@@ -46,7 +46,7 @@ export function accountCreatedEmail(rawName, rawEmail) {
     `Welcome, ${name}!`,
     `<p>A CivilBridge administrator has created an account for you.</p>
      <p>Sign in with <strong>${email}</strong> and the temporary password your administrator shared with you. Please change it under Settings &rarr; Security after your first sign-in.</p>
-     ${button("Sign in to CivilBridge", "/login")}`
+     ${button("Sign in to CivilBridge", "/sign-in")}`
   );
 }
 
