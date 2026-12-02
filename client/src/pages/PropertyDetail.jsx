@@ -15,13 +15,13 @@ import {
   Phone,
   ChevronRight,
   Home,
-  Share2,
 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/AuthContext";
 import Seo from "../components/Seo";
 import MessageButton from "../components/MessageButton";
 import ImageGallery from "../components/ImageGallery";
+import ShareMenu from "../components/ShareMenu";
 import RatingBadge from "../components/RatingBadge";
 import ReviewSection from "../components/ReviewSection";
 import PropertyInquiryModal from "../components/PropertyInquiryModal";
@@ -119,15 +119,6 @@ export default function PropertyDetail() {
   const CARD = "rounded-md border border-concrete-200 bg-white p-6 shadow-card-rest";
   const H2 = "text-lg font-semibold text-ink-900";
 
-  async function share() {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: property.title, url });
-      else await navigator.clipboard.writeText(url);
-    } catch {
-      /* cancelled */
-    }
-  }
 
   return (
     <>
@@ -147,13 +138,7 @@ export default function PropertyDetail() {
             <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
             <span className="truncate">{property.title}</span>
           </nav>
-          <button
-            type="button"
-            onClick={share}
-            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-concrete-300 bg-white px-3 py-1.5 text-sm font-medium text-ink-900 hover:bg-concrete-50"
-          >
-            <Share2 className="h-4 w-4" /> Share
-          </button>
+          <ShareMenu title={property.title} />
         </div>
 
         <div className="mt-4">

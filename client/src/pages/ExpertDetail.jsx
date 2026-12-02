@@ -10,12 +10,12 @@ import {
   Star,
   Eye,
   Layers,
-  Share2,
   Check,
   MessageSquare,
 } from "lucide-react";
 import { api } from "../lib/api";
 import Seo from "../components/Seo";
+import ShareMenu from "../components/ShareMenu";
 import MessageButton from "../components/MessageButton";
 import RatingBadge from "../components/RatingBadge";
 import ReviewSection from "../components/ReviewSection";
@@ -59,7 +59,6 @@ export default function ExpertDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [similar, setSimilar] = useState([]);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -127,16 +126,6 @@ export default function ExpertDetail() {
   const firstName = expert.full_name?.split(" ")[0];
   const category = CATEGORY_LABEL[expert.category] || expert.category;
 
-  async function share() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard blocked: nothing to do */
-    }
-  }
-
   return (
     <div className="bg-concrete-50">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -176,14 +165,7 @@ export default function ExpertDetail() {
                 ) : null}
               </div>
               <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                <button
-                  type="button"
-                  onClick={share}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-slate-300 bg-white px-4 text-sm font-semibold text-ink-900 hover:bg-concrete-50"
-                >
-                  {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-                  {copied ? "Link copied" : "Share"}
-                </button>
+                <ShareMenu title={`${expert.full_name} - ${expert.specialty}`} className="[&>button]:h-11 [&>button]:justify-center" />
                 <MessageButton
                   userId={expert.user_id}
                   label={`Message ${firstName}`}

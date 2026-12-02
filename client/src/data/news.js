@@ -54,3 +54,9 @@ export function formatNewsDate(iso) {
   const d = new Date(iso);
   return { day: String(d.getDate()).padStart(2, "0"), month: d.toLocaleString("en", { month: "short" }), full: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) };
 }
+
+// Rough reading time at 200 words a minute (never under one minute).
+export function readMinutes(article) {
+  const words = [article.excerpt, ...(article.body || [])].join(" ").trim().split(/\s+/).length;
+  return Math.max(1, Math.round(words / 200));
+}

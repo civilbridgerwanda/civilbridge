@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   BadgeCheck,
   ChevronRight,
-  Share2,
   Layers,
 } from "lucide-react";
 import { api } from "../lib/api";
@@ -23,6 +22,7 @@ import Seo from "../components/Seo";
 import PlanInquiryModal from "../components/PlanInquiryModal";
 import PlanUnlockModal from "../components/PlanUnlockModal";
 import ImageGallery from "../components/ImageGallery";
+import ShareMenu from "../components/ShareMenu";
 import RatingBadge from "../components/RatingBadge";
 import ReviewSection from "../components/ReviewSection";
 import OptionSelector from "../components/OptionSelector";
@@ -152,15 +152,6 @@ export default function PlanDetail() {
   ].filter(Boolean);
   const CARD = "rounded-md border border-concrete-200 bg-white p-6 shadow-card-rest";
 
-  async function share() {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: plan.title, url });
-      else await navigator.clipboard.writeText(url);
-    } catch {
-      /* cancelled */
-    }
-  }
 
   const lockedFrom = !entitled && images.length > FREE_IMAGE_PREVIEW_COUNT ? FREE_IMAGE_PREVIEW_COUNT : null;
 
@@ -181,13 +172,7 @@ export default function PlanDetail() {
             <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
             <span className="truncate">{plan.title}</span>
           </nav>
-          <button
-            type="button"
-            onClick={share}
-            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-concrete-300 bg-white px-3 py-1.5 text-sm font-medium text-ink-900 hover:bg-concrete-50"
-          >
-            <Share2 className="h-4 w-4" /> Share
-          </button>
+          <ShareMenu title={plan.title} />
         </div>
 
         <div className="mt-4">
