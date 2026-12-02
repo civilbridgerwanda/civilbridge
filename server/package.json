@@ -11,7 +11,8 @@
     "migrate:sample": "node src/scripts/migrate.js --with-sample-data",
     "test:chat": "node src/scripts/test-chat.js",
     "clean-samples": "node src/scripts/clean-samples.js",
-    "create-admin": "node src/scripts/create-admin.js"
+    "create-admin": "node src/scripts/create-admin.js",
+    "create-test-accounts": "node src/scripts/create-test-accounts.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
