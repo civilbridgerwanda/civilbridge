@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import Modal from "../Modal";
+import RichTextEditor from "../editor/RichTextEditor";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/AuthContext";
 import ImageGalleryField from "./ImageGalleryField";
@@ -81,12 +82,9 @@ export default function PlanFormModal({ plan, onClose, onSaved }) {
           <p className="mt-0.5 text-xs text-slate-500">
             What this plan is and who it suits - shown on the plan's page. Describe the real design; there's no default text.
           </p>
-          <textarea
-            rows={4}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
+          <div className="mt-1.5">
+            <RichTextEditor value={form.description} onChange={(html) => setForm((f) => ({ ...f, description: html }))} placeholder="Describe it: layout, finishes, what makes it special..." minHeight={200} />
+          </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

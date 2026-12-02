@@ -22,6 +22,7 @@ import Seo from "../components/Seo";
 import PlanInquiryModal from "../components/PlanInquiryModal";
 import PlanUnlockModal from "../components/PlanUnlockModal";
 import ImageGallery from "../components/ImageGallery";
+import RichText, { htmlToText } from "../components/editor/RichText";
 import ShareMenu from "../components/ShareMenu";
 import RatingBadge from "../components/RatingBadge";
 import ReviewSection from "../components/ReviewSection";
@@ -159,7 +160,7 @@ export default function PlanDetail() {
     <>
       <Seo
         title={plan.title}
-        description={plan.description || `${plan.title}${formatLocation(plan) ? ` in ${formatLocation(plan)}` : ""} - CivilBridge building plan.`}
+        description={htmlToText(plan.description) || `${plan.title}${formatLocation(plan) ? ` in ${formatLocation(plan)}` : ""} - CivilBridge building plan.`}
         path={`/plans/${plan.id}`}
       />
 
@@ -252,9 +253,7 @@ export default function PlanDetail() {
                   <div className="space-y-6">
                     <div>
                       <h2 className="text-lg font-semibold text-ink-900">About this plan</h2>
-                      <p className="mt-3 max-w-prose whitespace-pre-line leading-relaxed text-slate-600">
-                        {plan.description || "No additional description provided."}
-                      </p>
+                      <RichText className="mt-3" value={plan.description} />
                     </div>
                     <div>
                       <h2 className="text-lg font-semibold text-ink-900">Details</h2>

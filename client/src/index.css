@@ -151,3 +151,23 @@ main { overflow-x: clip; }
 .sidebar-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Rich text written in the admin editor (also used inside the editor itself) */
+.rich-content { color: #475569; line-height: 1.75; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.rich-content > * + * { margin-top: 0.85em; }
+.rich-content h2 { font-size: 1.25rem; font-weight: 700; color: #0c2d6b; line-height: 1.3; margin-top: 1.4em; }
+.rich-content h3 { font-size: 1.0625rem; font-weight: 700; color: #0c2d6b; line-height: 1.35; margin-top: 1.2em; }
+.rich-content h4 { font-size: 0.9375rem; font-weight: 700; color: #0c2d6b; margin-top: 1em; }
+.rich-content ul { list-style: disc; padding-left: 1.4em; }
+.rich-content ol { list-style: decimal; padding-left: 1.4em; }
+.rich-content li + li { margin-top: 0.3em; }
+.rich-content a { color: #0c2d6b; text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
+.rich-content blockquote { border-left: 3px solid #f5a800; background: #f8fafc; padding: 0.6em 1em; color: #334155; border-radius: 0 6px 6px 0; }
+.rich-content hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.5em 0; }
+.rich-content img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 1em 0; }
+.rich-content img[data-align="center"] { margin-left: auto; margin-right: auto; }
+.rich-content img[data-align="full"] { width: 100%; }
+.rich-content mark { border-radius: 3px; padding: 0 2px; }
+.rich-content code { background: #f1f5f9; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+.rich-content .ProseMirror-selectednode, .rich-content img.ProseMirror-selectednode { outline: 2px solid #f5a800; }
+.rich-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #94a3b8; float: left; height: 0; pointer-events: none; }

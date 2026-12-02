@@ -21,6 +21,7 @@ import { useAuth } from "../lib/AuthContext";
 import Seo from "../components/Seo";
 import MessageButton from "../components/MessageButton";
 import ImageGallery from "../components/ImageGallery";
+import RichText, { htmlToText } from "../components/editor/RichText";
 import ShareMenu from "../components/ShareMenu";
 import RatingBadge from "../components/RatingBadge";
 import ReviewSection from "../components/ReviewSection";
@@ -124,7 +125,7 @@ export default function PropertyDetail() {
     <>
       <Seo
         title={property.title}
-        description={property.description || `${property.title}${formatLocation(property) ? ` in ${formatLocation(property)}` : ""}, Rwanda.`}
+        description={htmlToText(property.description) || `${property.title}${formatLocation(property) ? ` in ${formatLocation(property)}` : ""}, Rwanda.`}
         path={`/marketplace/${property.id}`}
       />
 
@@ -188,9 +189,7 @@ export default function PropertyDetail() {
 
             <section data-no-reveal className={CARD}>
               <h2 className={H2}>About this property</h2>
-              <p className="mt-3 max-w-prose whitespace-pre-line leading-relaxed text-slate-600">
-                {property.description || "No additional description provided."}
-              </p>
+              <RichText className="mt-3" value={property.description} />
             </section>
 
             <section data-no-reveal className={CARD}>

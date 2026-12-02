@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/sequelize.js";
+import { sanitizeRich } from "../lib/sanitizeRich.js";
 import { jsonArrayField } from "./jsonArrayField.js";
 
 export const Plan = sequelize.define(
@@ -7,7 +8,12 @@ export const Plan = sequelize.define(
   {
     id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
     title: { type: DataTypes.STRING(200), allowNull: false },
-    description: { type: DataTypes.TEXT },
+    description: {
+      type: DataTypes.TEXT,
+      set(v) {
+        this.setDataValue("description", sanitizeRich(v));
+      },
+    },
     plan_type: { type: DataTypes.ENUM("house", "apartment", "land", "commercial"), allowNull: false },
     price: { type: DataTypes.DECIMAL(14, 2), allowNull: false },
     currency: { type: DataTypes.STRING(10), defaultValue: "RWF" },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Facebook, Link2, Linkedin, Mail, MessageCircle, Send, Share2 } from "lucide-react";
+import { Check, Facebook, Instagram, Link2, Linkedin, Mail, MessageCircle, Send, Share2 } from "lucide-react";
 
 function XIcon(props) {
   return (
@@ -16,6 +16,7 @@ function XIcon(props) {
 export default function ShareMenu({ title, text = "", url, label = "Share", align = "right", className = "", inline = false }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState("");
   const ref = useRef(null);
   const link = () => url || (typeof window !== "undefined" ? window.location.href : "");
 
@@ -53,6 +54,16 @@ export default function ShareMenu({ title, text = "", url, label = "Share", alig
     setTimeout(() => setCopied(false), 2000);
   }
 
+  // Instagram has no "share this link" address (unlike the other networks),
+  // so the honest version is: copy the link, then open Instagram to paste it
+  // into a story, a post caption, the bio or a message.
+  async function instagram() {
+    await copy();
+    setNote("Link copied. Paste it into your Instagram story, post or message.");
+    setTimeout(() => setNote(""), 6000);
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+  }
+
   const u = encodeURIComponent(link());
   const msg = encodeURIComponent(text ? `${title} - ${text}` : title);
   const targets = [
@@ -60,6 +71,7 @@ export default function ShareMenu({ title, text = "", url, label = "Share", alig
     { name: "Facebook", icon: Facebook, color: "bg-[#1877F2]", href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
     { name: "X", icon: XIcon, color: "bg-black", href: `https://twitter.com/intent/tweet?text=${msg}&url=${u}` },
     { name: "LinkedIn", icon: Linkedin, color: "bg-[#0A66C2]", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+    { name: "Instagram", icon: Instagram, color: "bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]", onClick: instagram },
     { name: "Telegram", icon: Send, color: "bg-[#229ED9]", href: `https://t.me/share/url?url=${u}&text=${msg}` },
     { name: "Email", icon: Mail, color: "bg-slate-600", href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n${link()}`)}` },
   ];
@@ -69,19 +81,18 @@ export default function ShareMenu({ title, text = "", url, label = "Share", alig
     // Always-visible row of icons (end of an article).
     return (
       <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-        {targets.map(({ name, icon: Icon, color, href }) => (
-          <a
-            key={name}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Share on ${name}`}
-            title={name}
-            className={`flex h-10 w-10 items-center justify-center rounded-full text-white transition-opacity hover:opacity-85 ${color}`}
-          >
-            <Icon className="h-5 w-5" />
-          </a>
-        ))}
+        {targets.map(({ name, icon: Icon, color, href, onClick }) => {
+          const cls = `flex h-10 w-10 items-center justify-center rounded-full text-white transition-opacity hover:opacity-85 ${color}`;
+          return onClick ? (
+            <button key={name} type="button" onClick={onClick} aria-label={`Share on ${name}`} title={name} className={cls}>
+              <Icon className="h-5 w-5" />
+            </button>
+          ) : (
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${name}`} title={name} className={cls}>
+              <Icon className="h-5 w-5" />
+            </a>
+          );
+        })}
         <button
           type="button"
           onClick={copy}
@@ -90,6 +101,7 @@ export default function ShareMenu({ title, text = "", url, label = "Share", alig
           {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
           {copied ? "Link copied" : "Copy link"}
         </button>
+        {note && <p className="w-full text-xs text-emerald-700">{note}</p>}
       </div>
     );
   }
@@ -109,27 +121,32 @@ export default function ShareMenu({ title, text = "", url, label = "Share", alig
       {open && (
         <div
           role="menu"
-          className={`absolute z-50 mt-2 w-72 rounded-md border border-concrete-200 bg-white p-3 shadow-overlay ${align === "left" ? "left-0" : "right-0"}`}
+          className={`absolute z-50 mt-2 w-80 rounded-md border border-concrete-200 bg-white p-3 shadow-overlay ${align === "left" ? "left-0" : "right-0"}`}
         >
           <p className="px-1 pb-2 text-sm font-semibold text-ink-900">Share this page</p>
-          <div className="grid grid-cols-3 gap-1">
-            {targets.map(({ name, icon: Icon, color, href }) => (
-              <a
-                key={name}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="flex flex-col items-center gap-1.5 rounded-md px-1 py-2.5 text-xs text-slate-600 hover:bg-concrete-50"
-              >
-                <span className={`flex h-10 w-10 items-center justify-center rounded-full text-white ${color}`}>
-                  <Icon className="h-5 w-5" />
-                </span>
-                {name}
-              </a>
-            ))}
+          <div className="grid grid-cols-4 gap-1">
+            {targets.map(({ name, icon: Icon, color, href, onClick }) => {
+              const inner = (
+                <>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-full text-white ${color}`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  {name}
+                </>
+              );
+              const cls = "flex flex-col items-center gap-1.5 rounded-md px-1 py-2.5 text-xs text-slate-600 hover:bg-concrete-50";
+              return onClick ? (
+                <button key={name} type="button" role="menuitem" onClick={onClick} className={cls}>
+                  {inner}
+                </button>
+              ) : (
+                <a key={name} href={href} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setOpen(false)} className={cls}>
+                  {inner}
+                </a>
+              );
+            })}
           </div>
+          {note && <p className="mt-1 rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{note}</p>}
           <div className="mt-2 flex items-center gap-2 rounded-md border border-concrete-200 bg-concrete-50 p-1.5 pl-3">
             <span className="min-w-0 flex-1 truncate text-xs text-slate-500">{link().replace(/^https?:\/\//, "")}</span>
             <button
